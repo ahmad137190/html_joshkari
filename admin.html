@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ادمین فایل‌های کارگاه</title>
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--text:#163028;--muted:#5b6f66;--line:#d5e0da;--accent:#0b3d2e;--btn:#1a7f37}
+@media (prefers-color-scheme:dark){:root{--bg:#101614;--card:#1a2420;--text:#e8f0ec;--muted:#9bb0a6;--line:#2c3c36;--accent:#8fd4b0;--btn:#2ea44f}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:920px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+h1{margin:0 0 8px;font-size:1.25rem}
+p{color:var(--muted);margin:0 0 12px}
+label{display:block;margin:8px 0 4px}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text)}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:10px 12px;background:var(--btn);color:#fff;cursor:pointer;text-decoration:none;font:inherit}
+.btn-ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{margin-top:8px}
+.err{color:#b42318}
+.ok{color:#1a7f37}
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-align:middle}
+.day-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}
+@media (max-width:640px){table,thead,tbody,tr,th,td{display:block}thead{display:none}td{border:0;padding:4px 0}tr{border-bottom:1px solid var(--line);padding:8px 0}}
+</style>
+</head>
+<body>
+<main>
+  <section class="card" id="loginCard">
+    <h1>ورود ادمین</h1>
+    <p>فقط حساب admin فایل‌های آپلودشده را می‌بیند.</p>
+    <label for="user">نام کاربری</label>
+    <input id="user" value="admin" autocomplete="username"/>
+    <label for="pass">رمز عبور</label>
+    <input id="pass" type="password" autocomplete="current-password"/>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="btnLogin">ورود</button>
+    </div>
+    <div class="msg" id="loginMsg"></div>
+  </section>
+
+  <section class="card hidden" id="appCard" hidden>
+    <div class="day-head">
+      <h1>فایل‌های آپلودشده</h1>
+      <button type="button" class="btn-ghost" id="btnLogout">خروج</button>
+    </div>
+    <p>هر تاریخ جداست. می‌توانید یک فایل HTML/JSON را بردارید یا کل همان روز را ZIP بگیرید.</p>
+    <div id="days"></div>
+  </section>
+</main>
+<script>
+(function(){
+  function $(id){return document.getElementById(id)}
+  function show(el,on){el.hidden=!on;el.classList.toggle("hidden",!on)}
+  function msg(text,ok){var el=$("loginMsg");el.className="msg "+(ok?"ok":"err");el.textContent=text||""}
+  function api(path,opt){
+    return fetch(path,Object.assign({credentials:"include"},opt||{})).then(function(r){
+      return r.text().then(function(t){
+        var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+        return {ok:r.ok,status:r.status,json:j,text:t};
+      });
+    });
+  }
+  function downloadUrl(url,name){
+    var a=document.createElement("a");
+    a.href=url;a.download=name||"";
+    document.body.appendChild(a);a.click();a.remove();
+  }
+  function render(data){
+    var box=$("days");box.innerHTML="";
+    var files=(data&&data.files)||[];
+    var days=(data&&data.days)||[];
+    if(!days.length){box.innerHTML="<p>هنوز فایلی آپلود نشده است.</p>";return}
+    days.forEach(function(day){
+      var wrap=document.createElement("div");
+      wrap.className="card";
+      var head=document.createElement("div");
+      head.className="day-head";
+      head.innerHTML="<strong>"+day+"</strong>";
+      var zip=document.createElement("button");
+      zip.type="button";zip.textContent="دانلود ZIP این تاریخ";
+      zip.onclick=function(){downloadUrl("/admin/api/zip?day="+encodeURIComponent(day),"uploads-"+day+".zip")};
+      head.appendChild(zip);
+      wrap.appendChild(head);
+      var table=document.createElement("table");
+      table.innerHTML="<thead><tr><th>فایل</th><th>حجم</th><th></th></tr></thead>";
+      var tb=document.createElement("tbody");
+      files.filter(function(f){return f.day===day}).forEach(function(f){
+        var tr=document.createElement("tr");
+        tr.innerHTML="<td>"+f.name+"</td><td>"+f.size+"</td>";
+        var td=document.createElement("td");
+        var btn=document.createElement("button");
+        btn.type="button";btn.className="btn-ghost";btn.textContent="دانلود";
+        btn.onclick=function(){downloadUrl("/admin/api/file?day="+encodeURIComponent(f.day)+"&name="+encodeURIComponent(f.name),f.name)};
+        td.appendChild(btn);tr.appendChild(td);tb.appendChild(tr);
+      });
+      table.appendChild(tb);wrap.appendChild(table);box.appendChild(wrap);
+    });
+  }
+  function loadFiles(){
+    return api("/admin/api/files").then(function(r){
+      if(!r.ok){show($("loginCard"),true);show($("appCard"),false);return}
+      show($("loginCard"),false);show($("appCard"),true);render(r.json);
+    });
+  }
+  $("btnLogin").onclick=function(){
+    api("/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("user").value,password:$("pass").value})})
+      .then(function(r){
+        if(!r.ok){msg((r.json&&r.json.message)||"ورود ناموفق",false);return}
+        msg("",true);$("pass").value="";loadFiles();
+      }).catch(function(){msg("ارتباط با سرور برقرار نشد",false)});
+  };
+  $("pass").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnLogin").click()});
+  $("btnLogout").onclick=function(){api("/admin/logout",{method:"POST"}).then(function(){show($("appCard"),false);show($("loginCard"),true)})};
+  loadFiles();
+})();
+</script>
+</body>
+</html>
