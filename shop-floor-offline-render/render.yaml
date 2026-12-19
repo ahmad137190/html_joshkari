@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: shop-floor-offline
+    runtime: node
+    plan: starter
+    buildCommand: "echo no-build"
+    startCommand: node server.js
+    envVars:
+      - key: DROP_KEY
+        sync: false
+      - key: DROP_DIR
+        value: /var/data/uploads
+    disk:
+      name: shop-floor-drops
+      mountPath: /var/data
+      sizeGB: 1

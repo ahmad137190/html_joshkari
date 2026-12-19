@@ -1,0 +1,13 @@
+{
+  "name": "shop-floor-offline-render",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Serves the shop-floor offline HTML kit and stores worker JSON/HTML drops.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

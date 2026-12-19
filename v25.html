@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="color-scheme" content="light"/>
+<meta name="theme-color" content="#0b3d2e"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="تولید آفلاین"/>
+<link rel="apple-touch-icon" id="appleIcon" href=""/>
+<link rel="manifest" id="pwaManifest" href=""/>
+<title>ثبت تولید آفلاین v25 — جوشکاری</title>
+<style>
+:root{
+  --bg:#eef3ef;--card:#fff;--line:#d5ddd6;--text:#14201a;--muted:#5b6b62;
+  --accent:#0f6b4c;--accent-soft:#e3f5ec;--ok:#1a7f37;--danger:#b42318;
+  --overlay:rgba(12,28,20,.48);--shadow:0 8px 28px rgba(20,40,30,.08);
+  --radius:14px;--touch:48px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{
+  margin:0;min-height:100%;
+  font-family:Tahoma,"Segoe UI",sans-serif;
+  background:linear-gradient(180deg,#dfece4 0%,var(--bg) 120px);
+  color:var(--text);line-height:1.55;
+  padding-bottom:calc(88px + var(--safe-b));
+}
+header.app-head{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(135deg,#0b3d2e,#147a56);
+  color:#fff;padding:calc(12px + var(--safe-t)) 14px 12px;
+  box-shadow:0 4px 16px rgba(11,61,46,.25);
+}
+header.app-head h1{margin:0;font-size:1.05rem;font-weight:700;letter-spacing:-.01em;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header.app-head .ver-pill{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:800}
+header.app-head .sub{margin:4px 0 0;font-size:.8rem;opacity:.9}
+header.app-head .meta{margin:6px 0 0;font-size:.72rem;opacity:.75}
+.user-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}
+.user-bar .who{font-size:.88rem}
+.user-bar .who strong{font-weight:700}
+main{max-width:720px;margin:0 auto;padding:12px 12px 24px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.card-title{margin:0 0 10px;font-size:.95rem;font-weight:700}
+label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+input,select,button{font:inherit}
+.row{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.row-2{grid-template-columns:1fr 1fr}}
+.field input,.field select{
+  width:100%;min-height:var(--touch);padding:12px 14px;
+  border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px;
+}
+.field input:focus,.field select:focus,.date-btn:focus{
+  outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent);
+}
+.field input[readonly]{background:#f3f7f4;color:var(--muted)}
+.suggest{
+  position:absolute;z-index:25;left:0;right:0;top:100%;max-height:240px;overflow:auto;
+  background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);
+}
+.suggest-item{
+  display:block;width:100%;text-align:right;border:0;border-bottom:1px solid var(--line);
+  background:#fff;padding:14px 12px;min-height:var(--touch);cursor:pointer;font:inherit;font-size:15px;
+}
+.suggest-item:active,.suggest-item:focus,.suggest-item.active{background:var(--accent-soft)}
+.date-btn{
+  width:100%;min-height:var(--touch);text-align:right;padding:12px 14px;
+  border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-size:16px;
+}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button{border:0;border-radius:12px;padding:12px 16px;min-height:var(--touch);cursor:pointer;font-weight:700}
+.btn{background:var(--accent);color:#fff}
+.btn:active{filter:brightness(.95)}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-ghost{background:#e8eee9;color:var(--text)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{min-height:40px;padding:8px 12px;font-size:.85rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-block{width:100%}
+.hint{font-size:.8rem;color:var(--muted);line-height:1.45}
+.stat{font-weight:800;font-size:1.1rem;color:var(--accent)}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:4px 10px;font-size:.72rem;font-weight:700}
+.qbadge{display:inline-block;margin:2px;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:700;border:1px solid var(--line);background:#fff;vertical-align:middle}
+.qb-primary{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.qb-warn{border-color:#bf8700;color:#9a6700;background:#fff8c5}
+.qb-muted{border-color:#d0d7de;color:#656d76}
+.msg{padding:12px;border-radius:12px;margin:0 0 12px;font-size:.9rem;font-weight:600}
+.msg.ok{background:#dafbe1;color:#1a7f37}
+.msg.err{background:#ffebe9;color:#cf222e}
+.helper-row{
+  display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:12px;
+  border:1px solid var(--line);border-radius:12px;background:#f7faf8;
+  position:relative;
+}
+.helper-row-no{
+  min-width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;
+  font-weight:800;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;
+}
+@media(min-width:640px){.helper-row{flex-direction:row;flex-wrap:wrap;align-items:flex-end}.helper-row .grow{flex:1;min-width:160px}}
+.input-clear-wrap{position:relative}
+.input-clear-wrap input{padding-left:44px}
+.btn-clear{
+  position:absolute;left:6px;top:50%;transform:translateY(-50%);
+  width:36px;height:36px;border:0;border-radius:10px;background:#e8eee9;color:#57606a;
+  cursor:pointer;font-size:1.2rem;line-height:1;padding:0;z-index:2;min-height:36px;
+}
+.sticky-cta{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  padding:8px 10px calc(8px + var(--safe-b));
+  background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.06);
+  display:none;flex-wrap:wrap;gap:6px;
+}
+.sticky-cta.on{display:flex}
+.sticky-cta .btn,.sticky-cta .btn-ok,.sticky-cta .btn-ghost{flex:1 1 calc(50% - 6px);min-width:0;padding:10px 8px;font-size:.82rem}
+.sticky-cta .btn-wide{flex:1 1 100%}
+.queue-empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:.92rem}
+.q-rowno,.h-rowno{
+  min-width:26px;height:26px;border-radius:8px;background:var(--accent-soft);color:var(--accent);
+  font-weight:800;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;
+}
+.me-chip{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;margin:0 0 12px;
+  background:#f3f7f4;border:1px solid var(--line);border-radius:12px;font-size:.82rem;color:var(--muted);
+}
+.me-chip strong{color:var(--text);font-size:.9rem}
+.piece-list{display:flex;flex-direction:column;gap:8px}
+.piece-card{
+  display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;
+  padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff;
+  border-right:3px solid var(--accent);
+}
+.piece-card .batch{font-weight:800;font-size:.95rem;line-height:1.3}
+.piece-card .meta-line{margin-top:4px;font-size:.75rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 10px}
+.piece-card .qty-pill{
+  min-width:44px;padding:8px 10px;border-radius:12px;background:var(--accent-soft);color:var(--accent);
+  font-weight:800;font-size:1.05rem;text-align:center;line-height:1.2;
+}
+.piece-card .qty-pill small{display:block;font-size:.65rem;font-weight:700;opacity:.8}
+.piece-card .piece-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.helpers-box{margin-top:8px;padding:8px 10px;background:#f6f8f7;border:1px dashed var(--line);border-radius:10px}
+.helpers-box .ht{font-size:.72rem;font-weight:800;margin-bottom:4px;color:var(--muted)}
+.h-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #e8eee9;font-size:.8rem;align-items:center}
+.h-row:last-child{border-bottom:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.modal-back{position:fixed;inset:0;background:var(--overlay);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:0}
+@media(min-width:560px){.modal-back{align-items:center;padding:16px}}
+.modal-back.open{display:flex}
+.modal{
+  background:#fff;border-radius:16px 16px 0 0;max-width:400px;width:100%;
+  padding:16px 16px calc(16px + var(--safe-b));box-shadow:0 -8px 40px rgba(0,0,0,.2);
+}
+@media(min-width:560px){.modal{border-radius:16px;padding:16px}}
+.modal h3{margin:0 0 12px;font-size:1.05rem}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-grid .dow{font-size:.7rem;color:var(--muted);padding:6px 0}
+.cal-grid .day{
+  border:1px solid transparent;background:#f3f7f4;border-radius:10px;
+  min-height:44px;padding:10px 0;cursor:pointer;font-size:15px;
+}
+.cal-grid .day.sel{background:var(--accent);color:#fff}
+.cal-grid .day.muted{opacity:.3;cursor:default}
+.modal-actions{display:flex;gap:8px;justify-content:stretch;margin-top:14px}
+.modal-actions .btn,.modal-actions .btn-ghost{flex:1}
+.hidden{display:none!important}
+.login-gate{margin:18px auto;max-width:420px}
+.login-gate h2{margin:0 0 6px;font-size:1.2rem}
+.login-icon{width:56px;height:56px;border-radius:16px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;margin-bottom:12px}
+.check-row{display:flex;align-items:center;gap:10px;min-height:var(--touch);font-size:.95rem}
+.check-row input{width:22px;height:22px}
+.section-note{background:var(--accent-soft);border:1px solid #b7dfc8;color:#0f4d35;padding:10px 12px;border-radius:12px;font-size:.8rem;margin-bottom:12px}
+.head-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.head-actions .help-link,.head-actions .head-btn{
+  display:inline-flex;align-items:center;gap:6px;margin:0;padding:8px 12px;min-height:40px;
+  border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.12);
+  color:#fff;font-size:.82rem;font-weight:700;cursor:pointer;
+}
+.head-actions .head-btn-ok{background:rgba(255,255,255,.22)}
+.head-actions .help-link:active,.head-actions .head-btn:active{background:rgba(255,255,255,.28)}
+.help-link{
+  display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:8px 12px;min-height:40px;
+  border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.12);
+  color:#fff;font-size:.82rem;font-weight:700;cursor:pointer;
+}
+.help-link:active{background:rgba(255,255,255,.22)}
+.help-body{font-size:.9rem;line-height:1.7;color:var(--text);margin:0}
+.help-body li{margin:0 0 8px}
+.alert-modal .alert-icon{
+  width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:1.1rem;margin:0 auto 12px;
+}
+.alert-modal .alert-icon.ok{background:#dafbe1;color:#1a7f37}
+.alert-modal .alert-icon.err{background:#ffebe9;color:#cf222e}
+.alert-modal .alert-title{text-align:center;margin:0 0 8px;font-size:1.05rem}
+.alert-modal .alert-text{text-align:center;margin:0 0 14px;font-size:.92rem;line-height:1.6;color:var(--muted);white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header class="app-head">
+  <h1>ثبت تولید آفلاین <span class="ver-pill">v25</span></h1>
+  <p class="sub">جوشکاری · کار بدون اینترنت</p>
+  <p class="meta"><span id="wCount"></span> نفر · <span id="bCount"></span> قطعه · <span id="genAt"></span></p>
+  <div class="head-actions">
+    <button type="button" class="head-btn head-btn-ok" id="btnDownloadHtml">دانلود HTML</button>
+    <button type="button" class="head-btn hidden" id="btnInstallPwa">نصب برنامه</button>
+    <button type="button" class="help-link" id="btnHelp">؟ راهنما</button>
+  </div>
+  <div class="user-bar hidden" id="userBar">
+    <div class="who">شما: <strong id="sessionWho"></strong></div>
+    <button type="button" class="btn-ghost btn-sm" id="btnSwitchUser" style="background:rgba(255,255,255,.16);color:#fff">تغییر کاربر</button>
+  </div>
+</header>
+<main>
+  <div class="card login-gate" id="loginGate">
+    <div class="login-icon">ورود</div>
+    <h2>کد پرسنلی</h2>
+    <p class="hint">یک‌بار وارد شوید؛ جلسه روی همین گوشی می‌ماند.</p>
+    <div class="field" style="margin-top:14px">
+      <label>کد پرسنلی</label>
+      <input id="loginPersonnel" placeholder="مثال: ۹۹۲۴۹۲" autocomplete="username" inputmode="numeric" enterkeyhint="done"/>
+    </div>
+    <div id="loginFlash" style="margin-top:8px"></div>
+    <div class="actions">
+      <button type="button" class="btn btn-block" id="btnLogin">ورود و ادامه</button>
+    </div>
+  </div>
+
+  <div id="appMain" class="hidden">
+  <div class="card">
+    <h2 class="card-title">ثبت قطعه</h2>
+    <div class="field">
+      <label>تاریخ گزارش (شمسی)</label>
+      <button type="button" class="date-btn" id="dateOpenBtn">انتخاب تاریخ…</button>
+      <input type="hidden" id="reportDateIso"/>
+    </div>
+    <div class="row row-2" style="margin-top:12px">
+      <div class="field hidden" id="wrapShift">
+        <label>شیفت</label>
+        <select id="shift">
+          <option>صبح تا ظهر</option>
+          <option>ظهر تا عصر</option>
+          <option>عصر تا شب</option>
+          <option>شب</option>
+        </select>
+      </div>
+      <div class="field hidden" id="wrapQuality">
+        <label>وضعیت کیفیت</label>
+        <select id="quality">
+          <option>خوب</option>
+          
+          <option>توقف</option>
+        </select>
+      </div>
+      <div class="field hidden" id="wrapLeave">
+        <label class="check-row"><input type="checkbox" id="dailyLeave"/> مرخصی روزانه</label>
+      </div>
+    </div>
+    <div class="me-chip" id="meChip">
+      <span class="q-rowno" id="meRowNo">—</span>
+      <div>ثبت برای <strong id="meName">—</strong> <span id="meCode" class="hint"></span></div>
+    </div>
+    <input type="hidden" id="workerQ"/>
+    <datalist id="workerList"></datalist>
+    <div class="hint hidden" id="workerHint"></div>
+    <div class="field" style="position:relative;margin-top:4px">
+      <label>شماره ساخت / قطعه</label>
+      <div class="input-clear-wrap">
+        <input id="batchQ" placeholder="جستجو شماره یا شرح" autocomplete="off" enterkeyhint="search"/>
+        <button type="button" class="btn-clear" id="batchClear" title="پاک کردن" aria-label="پاک کردن">×</button>
+      </div>
+      <div id="batchSuggest" class="suggest" style="display:none"></div>
+      <div class="hint" id="batchHint">انتخاب نشده</div>
+    </div>
+    <div class="row row-2" style="margin-top:12px">
+      <div class="field">
+        <label>تعداد کل</label>
+        <input type="number" id="qty" min="1" value="1" inputmode="numeric"/>
+      </div>
+      <div class="field " id="wrapProdType">
+        <label>نوع تولید</label>
+        <input id="prodType" type="text" value="C" readonly tabindex="-1"/>
+      </div>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label>همکاران (اختیاری)</label>
+      <div class="actions" style="margin-top:0">
+        <button type="button" class="btn-ghost" id="btnAddHelper">＋ همکار</button>
+        <span class="hint" id="helperHint">بدون همکار = همه تعداد برای شما</span>
+      </div>
+      <div id="helperList"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <div><span class="stat" id="pendingCount">0</span> ثبت · <span class="badge">روی گوشی</span></div>
+      <button type="button" class="btn-danger btn-sm" id="btnClearAll">حذف همه</button>
+    </div>
+    <div id="queueList"></div>
+  </div>
+  </div>
+</main>
+
+<div class="sticky-cta" id="stickyCta">
+  <button type="button" class="btn-ghost" id="btnClearForm" title="پاک فرم">پاک فرم</button>
+  <button type="button" class="btn" id="btnAdd">افزودن</button>
+  <button type="button" class="btn-ok" id="btnShareText">ارسال متن JSON</button>
+  <button type="button" class="btn-ghost" id="btnDownloadJson">دانلود JSON</button>
+  <button type="button" class="btn-ghost" id="btnUploadSite">ارسال به سایت</button>
+</div>
+
+<div class="modal-back" id="dateModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>انتخاب تاریخ شمسی</h3>
+    <div class="cal-head">
+      <button type="button" class="btn-ghost btn-sm" id="calPrev">‹</button>
+      <span id="calTitle"></span>
+      <button type="button" class="btn-ghost btn-sm" id="calNext">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" id="dateToday">امروز</button>
+      <button type="button" class="btn" id="dateClose">تأیید</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="helpModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>راهنمای ثبت آفلاین</h3>
+    <ol class="help-body">
+      <li>با <strong>کد پرسنلی</strong> وارد شوید؛ اپراتور قفل می‌شود.</li>
+      <li>تاریخ شمسی، قطعه و تعداد را بزنید؛ همکار اختیاری است.</li>
+      <li>با <strong>افزودن</strong> هر قطعه جدا در جدول پایین ثبت می‌شود.</li>
+      <li><strong>ارسال متن JSON</strong> برای تلگرام/ایتا؛ یا <strong>دانلود JSON</strong> از Downloads.</li>
+      <li>اگر گوشی به شبکه داخلی وصل باشد، با دانلود JSON یا HTML همان فایل در پوشه تاریخ امروز سرور ذخیره می‌شود (نام: کد پرسنلی + تاریخ).</li>
+      <li>اگر مدیر آدرس سایت Render را گذاشته باشد، با دانلود یا دکمه <strong>ارسال به سایت</strong> همان فایل روی آن سایت هم ذخیره می‌شود.</li>
+      <li>مدیر فقط همان <strong>JSON</strong> را ایمپورت کند — خودِ HTML را نه.</li>
+      <li>اولین بار از سرور باز کنید و <strong>دانلود HTML</strong> بزنید؛ بعد فایل را بدون اینترنت روی گوشی باز کنید.</li>
+      <li>اگر سایت <strong>SSL/HTTPS</strong> دارد می‌توانید با <strong>نصب برنامه</strong> آن را مثل اپ روی گوشی بگذارید.</li>
+      <li>نسخه کیت: <strong>v25</strong></li>
+    </ol>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="helpClose">متوجه شدم</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="alertModal" role="dialog" aria-modal="true">
+  <div class="modal alert-modal">
+    <div class="alert-icon ok" id="alertIcon">✓</div>
+    <h3 class="alert-title" id="alertTitle">پیام</h3>
+    <p class="alert-text" id="alertText"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="alertClose">باشه</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.__WELDING_OFFLINE_CATALOG__ = {"kitVersion":25,"generatedAt":"2026-12-19T07:13:48.935Z","areaKey":"welding","areaLabel":"جوشکاری","apiBase":"http://172.16.100.46:5173","renderDropUrl":"","dropKey":"","ui":{"showShift":false,"showQuality":false,"showDailyLeave":false,"showProductionType":true},"workers":[{"id":"a3765e3c-0b1b-46df-be63-01f0b7851164","fullName":"علی اصغر امیری","personnelNumber":"942392","code":"M1"},{"id":"e48b048d-1386-4a2a-9875-0f2e4f948436","fullName":"عباس نصیریان","personnelNumber":"942407","code":"M2"},{"id":"a041dd9d-f264-4b8b-a2be-fdccbf325538","fullName":"مسعود قاسمی","personnelNumber":"942409","code":"M3"},{"id":"9d88cbba-e8e7-4d1a-bf8a-0f8d80c67121","fullName":"مرتضی نوروزی","personnelNumber":"942413","code":"M4"},{"id":"da98399d-6d58-4208-afac-745d9c1070eb","fullName":"حسن آریا زاده","personnelNumber":"942430","code":"M5"},{"id":"c33399b8-d46b-4114-8a11-783b85aee3fb","fullName":"محسن فراهانی","personnelNumber":"952447","code":"M6"},{"id":"57ae5d1c-bdf0-4c37-a7c6-f7f2bfc4371e","fullName":"مهدی تقوائیان","personnelNumber":"952448","code":"M7"},{"id":"0cca1ed2-fb83-401e-8754-f21398fc5559","fullName":"یاسر پیری","personnelNumber":"992492","code":"M8"},{"id":"67218a83-2f12-40d3-8ba4-42be97daf99d","fullName":"وحید ایزدی","personnelNumber":"992493","code":"M9"},{"id":"a8d61066-7517-4a98-85d2-6821f61ba9b5","fullName":"محمد بیگ زاده","personnelNumber":"296156","code":"M10"},{"id":"1cf26f8c-c9d9-402f-85c6-789905637c5b","fullName":"شهرام ولاشجردی","personnelNumber":"296157","code":"M11"},{"id":"79e19628-fb1d-4347-9d1a-87ba6bff4220","fullName":"احمد شفیعی","personnelNumber":"296181","code":"M12"},{"id":"e85ade40-f972-4516-8e70-e9bc8b70a793","fullName":"حسین حسین آبادی","personnelNumber":"298200","code":"M13"},{"id":"67fe3fd9-3df0-4659-aedb-41b37f78b515","fullName":"مصطفی فتحی","personnelNumber":"298201","code":"M14"},{"id":"46c1448b-d15c-43d0-bf67-7a247d96e4ce","fullName":"حسین کمیزی","personnelNumber":"4012527","code":"M15"},{"id":"da84aae9-be7c-47ff-92aa-058aa6130bc6","fullName":"محمد کلوانی","personnelNumber":"4012528","code":"M16"},{"id":"85ef331d-32ee-4adf-aecb-87250c023224","fullName":"مجتبی همایی","personnelNumber":"4022550","code":"M17"},{"id":"83899427-f814-41b9-acef-600cf3ce70e8","fullName":"سعید عباسی","personnelNumber":"4022551","code":"M18"},{"id":"83cb27a5-1232-402d-bceb-4b3e23471a69","fullName":"مهدی کریمی","personnelNumber":"4022553","code":"M19"},{"id":"82a81c64-c2a6-4b05-9fac-fddd4148d479","fullName":"محمد خیری","personnelNumber":"4022554","code":"M20"},{"id":"17639fa9-8582-4f76-827e-4cdf53bd0531","fullName":"حسن محمودی","personnelNumber":"4022565","code":"M21"},{"id":"f10701cc-8d0f-44d4-bc1c-125d9030b411","fullName":"مهدی گل محمدی","personnelNumber":"4022571","code":"M22"},{"id":"3f5207cd-2cf2-400d-b675-d1b37780627c","fullName":"رضا فولادی","personnelNumber":"4022575","code":"M23"},{"id":"a44d9e93-b9ba-44db-bca2-d8b7ad51e481","fullName":"محمد حسنی","personnelNumber":"4022582","code":"M24"},{"id":"d7570698-020c-463a-9679-6157bd513b79","fullName":"امیرمحمد دلخواسته","personnelNumber":"4022615","code":"M52"},{"id":"8ae79b2e-c876-4be5-9aa9-a83cfe599e91","fullName":"رضا اسکندری","personnelNumber":"4022621","code":"M26"},{"id":"6b47af88-1466-43e2-b349-3394f98d5aee","fullName":"رضا درودگری هزاوه","personnelNumber":"4022633","code":"M27"},{"id":"3caf80dd-8c2d-4d4b-83da-fce6df949d12","fullName":"مصطفی احمد لوئی","personnelNumber":"4022635","code":"M28"},{"id":"8746e266-927a-4c4a-bc65-b4c8fd96a57a","fullName":"سید رضا صفرآبادی","personnelNumber":"4022636","code":"M29"},{"id":"24f6e9a1-d494-47c5-8048-ebe9028ddf68","fullName":"میثم سجادی هزاوه","personnelNumber":"4022637","code":"M30"},{"id":"814cf44d-7f45-49e1-b8e9-c9a83b6c1ab7","fullName":"ابوالفضل زهره وند","personnelNumber":"4022648","code":"M31"},{"id":"bdc2512b-c2df-4285-96dc-31d944df80d0","fullName":"محمد دارابی","personnelNumber":"4022649","code":"M32"},{"id":"1144023e-55fa-4590-bb57-3c415c74f32c","fullName":"علی نوروزی","personnelNumber":"4022650","code":"M33"},{"id":"32a49713-3710-40c4-ab14-732753538acf","fullName":"احمدرضا عزیزمحمدی","personnelNumber":"4022652","code":"M34"},{"id":"20edbae4-bb3c-446c-b253-601c87224ddd","fullName":"محمدرضا ربیعی","personnelNumber":"4022653","code":"M35"},{"id":"b3452227-3766-4d3e-abc2-e9bdd36bc41a","fullName":"وحید غفاری","personnelNumber":"4022654","code":"M36"},{"id":"818b6aba-ce9d-472b-b2b9-7461a875f53b","fullName":"مهدی اله دادی","personnelNumber":"4022661","code":"M37"},{"id":"13817855-280b-4dc3-ab29-aac849da9ab0","fullName":"محمدرضا رضایی","personnelNumber":"4022662","code":"M38"},{"id":"ca5ee163-bcac-4900-9e5e-23f86189382c","fullName":"احمدرضا کرمی","personnelNumber":"4022663","code":"M39"},{"id":"b58d3ce5-772d-4b55-b500-ff099d629970","fullName":"اکبر لطفی","personnelNumber":"4022664","code":"M40"},{"id":"338a5fed-7735-43b7-9015-52895dee6faf","fullName":"محمدرضا عسگری","personnelNumber":"4022665","code":"M41"},{"id":"52d2bd86-c38c-4c64-b8de-18b392e85432","fullName":"احمد بادکوبه","personnelNumber":"4032687","code":"M42"},{"id":"5ccc80f0-a679-49f9-8cc3-9e213c69b659","fullName":"رضا خداوردی","personnelNumber":"4032689","code":"M43"},{"id":"97ae3078-6314-414f-9ea6-d1427059c094","fullName":"احمدرضا عباسی","personnelNumber":"4032693","code":"M44"},{"id":"de1d0916-96bf-404f-8698-fc12b6f65591","fullName":"علی مختاری","personnelNumber":"4032694","code":"M45"},{"id":"cb534fc0-5be7-483a-899f-da58c92628fb","fullName":"حسین قدبیگی","personnelNumber":"4032712","code":"M46"},{"id":"b84bbe00-3076-4864-afc4-d856066cb504","fullName":"امیر محمد برناک","personnelNumber":"4052761","code":"M48"}],"batches":[{"batchNo":"AE32086","description":"بازوي پيستون","productionType":"C","tentNo":null},{"batchNo":"AE95012","description":"بازوي فلايويل(AE95122 جدید)","productionType":"C","tentNo":null},{"batchNo":"AP11350","description":"شاسي موتور راست","productionType":"C","tentNo":null},{"batchNo":"AP11355","description":"مجموعه شاسي موتور چپ","productionType":"C","tentNo":null},{"batchNo":"APS11350","description":"مجموعه شاسي موتور راست","productionType":"C","tentNo":null},{"batchNo":"APS11355","description":"شاسي موتور چپ","productionType":"C","tentNo":null},{"batchNo":"AZ10153","description":"راهنماي گندم قدیمی تر(AZ75093)","productionType":"C","tentNo":null},{"batchNo":"AZ15288","description":"مجموعه نقطه جوش حفاظ محركه","productionType":"C","tentNo":null},{"batchNo":"AZ16251","description":"صفحه آویز اکسل عقب(بهمن97)","productionType":"C","tentNo":null},{"batchNo":"AZ18324","description":"استوانه مارپيچ پلاتفرم برش (قديم)","productionType":"C","tentNo":null},{"batchNo":"AZ19755","description":"مجموعه ديواره راست","productionType":"C","tentNo":null},{"batchNo":"AZ20246","description":"ستاره اي كلش كش","productionType":"C","tentNo":null},{"batchNo":"AZ20328","description":"مجموعه جوشکاري مقسم","productionType":"C","tentNo":null},{"batchNo":"AZ21368","description":"مجموعه ديواره راست(AZ75148جدید)","productionType":"C","tentNo":null},{"batchNo":"AZ21642","description":"پوشش اهرم هاي چهار تایی - لوول","productionType":"C","tentNo":null},{"batchNo":"AZ21949","description":"مجموعه حفاظ ورقي چپ","productionType":"C","tentNo":null},{"batchNo":"AZ21950","description":"حفاظ ورقي عقب چپ","productionType":"C","tentNo":null},{"batchNo":"AZ22683","description":"مجموعه داشبورد(کاور دوتایی)","productionType":"C","tentNo":null},{"batchNo":"AZ22792","description":"ميله تنظيم گاز جوشكاري","productionType":"C","tentNo":28},{"batchNo":"AZ23912","description":"مجموعه پوشش راست","productionType":"C","tentNo":null},{"batchNo":"AZ29083","description":"شاسي پلاتفرم برشي(AZ75278 جدید)","productionType":"C","tentNo":null},{"batchNo":"AZ29317","description":"مجموعه کفشک راست","productionType":"C","tentNo":null},{"batchNo":"AZ29319","description":"مجموعه پوسته","productionType":"C","tentNo":null},{"batchNo":"AZ29320","description":"مجموعه پوسته راست","productionType":"C","tentNo":null},{"batchNo":"AZ30284","description":"شاسی رو پلاتفرم(سر شاسی)AZ75277 ج","productionType":"C","tentNo":null},{"batchNo":"AZ75030","description":"شفت شش گوش(AZ24206 قدیم)","productionType":"C","tentNo":null},{"batchNo":"AZ75044","description":"نگهدارنده بازوي سمت چپ كلش كش","productionType":"C","tentNo":null},{"batchNo":"AZ75093","description":"راهنما گندم قدیمی(10153 قدیمیتر)","productionType":"C","tentNo":null},{"batchNo":"AZ75147","description":"شاسي توري جلو رادياتور","productionType":"C","tentNo":null},{"batchNo":"AZ75832","description":"شاسي جلوي موتور","productionType":"C","tentNo":null},{"batchNo":"AZ75833","description":"شاسي جلوي موتور","productionType":"C","tentNo":null},{"batchNo":"AZ75834","description":"مجموعه پايه موتور عقب","productionType":"C","tentNo":null},{"batchNo":"AZ75835","description":"مجموعه پايه موتور جلو","productionType":"C","tentNo":null},{"batchNo":"ACR60001-45","description":"ACR60001-45","productionType":"C","tentNo":42},{"batchNo":"ACR60002-45","description":"ACR60002-45","productionType":"C","tentNo":42},{"batchNo":"ACR60003-45","description":"ACR60003-45","productionType":"C","tentNo":42},{"batchNo":"ACR60004-45","description":"ACR60004-45","productionType":"C","tentNo":42},{"batchNo":"ACR60005-45","description":"ACR60005-45","productionType":"C","tentNo":42},{"batchNo":"ACR60006-45","description":"ACR60006-45","productionType":"C","tentNo":42},{"batchNo":"ACR60007-45","description":"ACR60007-45","productionType":"C","tentNo":42},{"batchNo":"ACR60008-45","description":"ACR60008-45","productionType":"C","tentNo":42},{"batchNo":"ACR60009-45","description":"ACR60009-45","productionType":"C","tentNo":42},{"batchNo":"ACR60010-45","description":"ACR60010-45","productionType":"C","tentNo":42},{"batchNo":"ACR60011-45","description":"ACR60011-45","productionType":"C","tentNo":42},{"batchNo":"ACR60012-45","description":"ACR60012-45","productionType":"C","tentNo":42},{"batchNo":"ACR60013-45","description":"ACR60013-45","productionType":"C","tentNo":39},{"batchNo":"ACR60014-45","description":"ACR60014-45","productionType":"C","tentNo":39},{"batchNo":"ACR60015-45","description":"ACR60015-45","productionType":"C","tentNo":36},{"batchNo":"ACR60016-45","description":"ACR60016-45","productionType":"C","tentNo":36},{"batchNo":"ACR60017-45","description":"ACR60017-45","productionType":"C","tentNo":null},{"batchNo":"ACR60019-45","description":"ACR60019-45","productionType":"C","tentNo":42},{"batchNo":"ACR60020-45","description":"ACR60020-45","productionType":"C","tentNo":14},{"batchNo":"ACR60021-45","description":"ACR60021-45","productionType":"C","tentNo":9},{"batchNo":"ACR60022-45","description":"ACR60022-45","productionType":"C","tentNo":14},{"batchNo":"ACR60023-45","description":"ACR60023-45","productionType":"C","tentNo":39},{"batchNo":"ACR60024-45","description":"ACR60024-45","productionType":"C","tentNo":42},{"batchNo":"ACR60025-45","description":"ACR60025-45","productionType":"C","tentNo":null},{"batchNo":"ACR60026-45","description":"ACR60026-45","productionType":"C","tentNo":39},{"batchNo":"ACR60027-45","description":"ACR60027-45","productionType":"C","tentNo":42},{"batchNo":"ACR60028-45","description":"ACR60028-45","productionType":"C","tentNo":42},{"batchNo":"ACR60029-45","description":"ACR60029-45","productionType":"C","tentNo":31},{"batchNo":"ACR60030-44","description":"ACR60030-44","productionType":"C","tentNo":null},{"batchNo":"ACR60030-45","description":"ACR60030-45","productionType":"C","tentNo":34},{"batchNo":"ACR60031-45","description":"ACR60031-45","productionType":"C","tentNo":7},{"batchNo":"ACR60033-45","description":"ACR60033-45","productionType":"C","tentNo":42},{"batchNo":"ACR60034-45","description":"ACR60034-45","productionType":"C","tentNo":42},{"batchNo":"ACR60035-45","description":"ACR60035-45","productionType":"C","tentNo":7},{"batchNo":"ACR60039-45","description":"ACR60039-45","productionType":"C","tentNo":42},{"batchNo":"ACR60041-45","description":"ACR60041-45","productionType":"C","tentNo":42},{"batchNo":"ACR60042-45","description":"ACR60042-45","productionType":"C","tentNo":42},{"batchNo":"ACR60043-45","description":"ACR60043-45","productionType":"C","tentNo":42},{"batchNo":"ACR60044-45","description":"ACR60044-45","productionType":"C","tentNo":42},{"batchNo":"ACR60045-45","description":"ACR60045-45","productionType":"C","tentNo":26},{"batchNo":"ACR60046-45","description":"ACR60046-45","productionType":"C","tentNo":39},{"batchNo":"ACR60047-45","description":"ACR60047-45","productionType":"C","tentNo":21},{"batchNo":"ACR60048-45","description":"ACR60048-45","productionType":"C","tentNo":14},{"batchNo":"ACR60049-45","description":"ACR60049-45","productionType":"C","tentNo":null},{"batchNo":"ACR60052-45","description":"ACR60052-45","productionType":"C","tentNo":18},{"batchNo":"ACR60053-45","description":"ACR60053-45","productionType":"C","tentNo":null},{"batchNo":"ACR60054-45","description":"ACR60054-45","productionType":"C","tentNo":39},{"batchNo":"ACR60055-45","description":"ACR60055-45","productionType":"C","tentNo":39},{"batchNo":"ACR60056-45","description":"ACR60056-45","productionType":"C","tentNo":13},{"batchNo":"ACR60057-45","description":"ACR60057-45","productionType":"C","tentNo":13},{"batchNo":"ACR60058-45","description":"ACR60058-45","productionType":"C","tentNo":31},{"batchNo":"ACR60059-45","description":"ACR60059-45","productionType":"C","tentNo":26},{"batchNo":"ACR60061-45","description":"ACR60061-45","productionType":"C","tentNo":42},{"batchNo":"ACR60063-45","description":"ACR60063-45","productionType":"C","tentNo":42},{"batchNo":"ACR60064-45","description":"ACR60064-45","productionType":"C","tentNo":26},{"batchNo":"ACR60065-45","description":"ACR60065-45","productionType":"C","tentNo":42},{"batchNo":"ACR60066-45","description":"ACR60066-45","productionType":"C","tentNo":7},{"batchNo":"ACR60067-45","description":"ACR60067-45","productionType":"C","tentNo":7},{"batchNo":"ACR60068-44","description":"ACR60068-44","productionType":"C","tentNo":null},{"batchNo":"ACR60068-45","description":"ACR60068-45","productionType":"C","tentNo":32},{"batchNo":"ACR60069-45","description":"ACR60069-45","productionType":"C","tentNo":42},{"batchNo":"ACR60071-44","description":"ACR60071-44","productionType":"C","tentNo":16},{"batchNo":"ACR60071-45","description":"ACR60071-45","productionType":"C","tentNo":null},{"batchNo":"ACR60081-45","description":"ACR60081-45","productionType":"C","tentNo":7},{"batchNo":"ACR60082-45","description":"ACR60082-45","productionType":"C","tentNo":39},{"batchNo":"ACR60083-45","description":"ACR60083-45","productionType":"C","tentNo":42},{"batchNo":"ACR60084-45","description":"ACR60084-45","productionType":"C","tentNo":42},{"batchNo":"ACR60085-45","description":"ACR60085-45","productionType":"C","tentNo":42},{"batchNo":"ACR60088-44","description":"ACR60088-44","productionType":"C","tentNo":null},{"batchNo":"ACR60088-45","description":"ACR60088-45","productionType":"C","tentNo":32},{"batchNo":"ACR60089-45","description":"ACR60089-45","productionType":"C","tentNo":7},{"batchNo":"ACR60091-45","description":"ACR60091-45","productionType":"C","tentNo":36},{"batchNo":"ACR60092-45","description":"ACR60092-45","productionType":"C","tentNo":36},{"batchNo":"ACR60093-45","description":"ACR60093-45","productionType":"C","tentNo":36},{"batchNo":"ACR60094-45","description":"ACR60094-45","productionType":"C","tentNo":36},{"batchNo":"ACR60095-45","description":"ACR60095-45","productionType":"C","tentNo":31},{"batchNo":"ACR60096-45","description":"ACR60096-45","productionType":"C","tentNo":39},{"batchNo":"ACR60097-45","description":"ACR60097-45","productionType":"C","tentNo":null},{"batchNo":"ACR60098-45","description":"ACR60098-45","productionType":"C","tentNo":39},{"batchNo":"ACR60099-45","description":"ACR60099-45","productionType":"C","tentNo":null},{"batchNo":"ACR60100-45","description":"ACR60100-45","productionType":"C","tentNo":null},{"batchNo":"ACR60101-45","description":"ACR60101-45","productionType":"C","tentNo":null},{"batchNo":"ACR60103-45","description":"ACR60103-45","productionType":"C","tentNo":12},{"batchNo":"ACR60104-45","description":"ACR60104-45","productionType":"C","tentNo":12},{"batchNo":"ACR60105-45","description":"ACR60105-45","productionType":"C","tentNo":42},{"batchNo":"ACR60106-45","description":"ACR60106-45","productionType":"C","tentNo":42},{"batchNo":"ACR60107-45","description":"ACR60107-45","productionType":"C","tentNo":42},{"batchNo":"ACR60109-44","description":"ACR60109-44","productionType":"C","tentNo":null},{"batchNo":"ACR60109-45","description":"ACR60109-45","productionType":"C","tentNo":39},{"batchNo":"ACR60110-45","description":"ACR60110-45","productionType":"C","tentNo":42},{"batchNo":"ACR60111-45","description":"ACR60111-45","productionType":"C","tentNo":42},{"batchNo":"ACR60112-45","description":"ACR60112-45","productionType":"C","tentNo":null},{"batchNo":"ACR60113-45","description":"ACR60113-45","productionType":"C","tentNo":42},{"batchNo":"ACR60114-45","description":"ACR60114-45","productionType":"C","tentNo":21},{"batchNo":"ACR60115-45","description":"ACR60115-45","productionType":"C","tentNo":42},{"batchNo":"ACR60116-45","description":"ACR60116-45","productionType":"C","tentNo":39},{"batchNo":"ACR60117-45","description":"ACR60117-45","productionType":"C","tentNo":42},{"batchNo":"ACR60118-45","description":"ACR60118-45","productionType":"C","tentNo":42},{"batchNo":"ACR60120-45","description":"ACR60120-45","productionType":"C","tentNo":42},{"batchNo":"ACR60121-45","description":"ACR60121-45","productionType":"C","tentNo":42},{"batchNo":"ACR60122-45","description":"ACR60122-45","productionType":"C","tentNo":42},{"batchNo":"ACR60123-45","description":"ACR60123-45","productionType":"C","tentNo":null},{"batchNo":"ACR60125-45","description":"ACR60125-45","productionType":"C","tentNo":39},{"batchNo":"ACR60128-45","description":"ACR60128-45","productionType":"C","tentNo":39},{"batchNo":"ACR60130-45","description":"ACR60130-45","productionType":"C","tentNo":42},{"batchNo":"ACR60131-45","description":"ACR60131-45","productionType":"C","tentNo":null},{"batchNo":"ACR60133-45","description":"ACR60133-45","productionType":"C","tentNo":39},{"batchNo":"ACR60134-45","description":"ACR60134-45","productionType":"C","tentNo":39},{"batchNo":"ACR60138-45","description":"ACR60138-45","productionType":"C","tentNo":21},{"batchNo":"ACR60142-45","description":"ACR60142-45","productionType":"C","tentNo":26},{"batchNo":"ACR60144-45","description":"ACR60144-45","productionType":"C","tentNo":null},{"batchNo":"ACR60145-44","description":"ACR60145-44","productionType":"C","tentNo":null},{"batchNo":"ACR60145-45","description":"ACR60145-45","productionType":"C","tentNo":null},{"batchNo":"ACR60146-45","description":"ACR60146-45","productionType":"C","tentNo":null},{"batchNo":"ACR60150","description":"ACR60150","productionType":"NC","tentNo":null},{"batchNo":"ACR60151","description":"ACR60151","productionType":"NC","tentNo":null},{"batchNo":"ACR60152","description":"ACR60152","productionType":"NC","tentNo":null},{"batchNo":"ACR60153","description":"ACR60153","productionType":"NC","tentNo":null},{"batchNo":"ACR60154","description":"ACR60154","productionType":"NC","tentNo":null},{"batchNo":"ACR60155","description":"ACR60155","productionType":"NC","tentNo":null},{"batchNo":"ACR60157","description":"ACR60157","productionType":"NC","tentNo":null},{"batchNo":"ACR60158","description":"ACR60158","productionType":"NC","tentNo":null},{"batchNo":"ACR60159","description":"ACR60159","productionType":"NC","tentNo":null},{"batchNo":"ACR60160","description":"ACR60160","productionType":"NC","tentNo":null},{"batchNo":"ACR60161","description":"ACR60161","productionType":"NC","tentNo":null},{"batchNo":"ACR60164","description":"ACR60164","productionType":"NC","tentNo":null},{"batchNo":"ACR60166","description":"ACR60166","productionType":"NC","tentNo":null},{"batchNo":"ACR60167","description":"ACR60167","productionType":"NC","tentNo":null},{"batchNo":"ACR60168","description":"ACR60168","productionType":"NC","tentNo":null},{"batchNo":"ACR60169","description":"ACR60169","productionType":"NC","tentNo":null},{"batchNo":"ACR60170","description":"ACR60170","productionType":"NC","tentNo":null},{"batchNo":"ACR60171","description":"ACR60171","productionType":"NC","tentNo":null},{"batchNo":"ACR60172","description":"ACR60172","productionType":"NC","tentNo":null},{"batchNo":"ACR60173","description":"ACR60173","productionType":"NC","tentNo":null},{"batchNo":"ACR60174","description":"ACR60174","productionType":"NC","tentNo":null},{"batchNo":"ACR60175","description":"ACR60175","productionType":"NC","tentNo":null},{"batchNo":"ACR60176","description":"ACR60176","productionType":"NC","tentNo":null},{"batchNo":"ACR60177","description":"ACR60177","productionType":"NC","tentNo":null},{"batchNo":"ACR60178","description":"ACR60178","productionType":"NC","tentNo":null},{"batchNo":"ACR60180","description":"ACR60180","productionType":"NC","tentNo":null},{"batchNo":"ACR60186","description":"ACR60186","productionType":"NC","tentNo":null},{"batchNo":"ACR60187","description":"ACR60187","productionType":"NC","tentNo":null},{"batchNo":"ACR60188","description":"ACR60188","productionType":"NC","tentNo":null},{"batchNo":"ACR60189","description":"ACR60189","productionType":"NC","tentNo":null},{"batchNo":"ACR60190","description":"ACR60190","productionType":"NC","tentNo":null},{"batchNo":"ACR60191","description":"ACR60191","productionType":"NC","tentNo":null},{"batchNo":"ACR60192","description":"ACR60192","productionType":"NC","tentNo":null},{"batchNo":"ACR60193","description":"ACR60193","productionType":"NC","tentNo":null},{"batchNo":"ACR60194","description":"ACR60194","productionType":"NC","tentNo":null},{"batchNo":"ACR60195","description":"ACR60195","productionType":"NC","tentNo":null},{"batchNo":"ACR60196","description":"ACR60196","productionType":"NC","tentNo":null},{"batchNo":"ACR60197","description":"ACR60197","productionType":"NC","tentNo":null},{"batchNo":"ACR60198","description":"ACR60198","productionType":"NC","tentNo":null},{"batchNo":"ACR60199","description":"ACR60199","productionType":"NC","tentNo":null},{"batchNo":"ACR60200","description":"ACR60200","productionType":"NC","tentNo":null},{"batchNo":"ACR60201","description":"ACR60201","productionType":"NC","tentNo":null},{"batchNo":"ACR60202","description":"ACR60202","productionType":"NC","tentNo":null},{"batchNo":"ACR60204-45","description":"ACR60204-45","productionType":"C","tentNo":14},{"batchNo":"ACR60206","description":"ACR60206","productionType":"NC","tentNo":null},{"batchNo":"ACR60207","description":"ACR60207","productionType":"NC","tentNo":null},{"batchNo":"ACR60208","description":"ACR60208","productionType":"NC","tentNo":null},{"batchNo":"ACR60209","description":"ACR60209","productionType":"NC","tentNo":null},{"batchNo":"ACR60210","description":"ACR60210","productionType":"NC","tentNo":null},{"batchNo":"ACR60216-45","description":"ACR60216-45","productionType":"C","tentNo":null},{"batchNo":"ACR60217-45","description":"ACR60217-45","productionType":"C","tentNo":1},{"batchNo":"ACR60221-45","description":"ACR60221-45","productionType":"C","tentNo":21},{"batchNo":"ACR60223-45","description":"ACR60223-45","productionType":"C","tentNo":21},{"batchNo":"ACR60224-45","description":"ACR60224-45","productionType":"C","tentNo":39},{"batchNo":"ACR60225-45","description":"ACR60225-45","productionType":"C","tentNo":17},{"batchNo":"ACR60226-45","description":"ACR60226-45","productionType":"C","tentNo":17},{"batchNo":"ACR60231-45","description":"ACR60231-45","productionType":"C","tentNo":32},{"batchNo":"ACR60232-45","description":"ACR60232-45","productionType":"C","tentNo":42},{"batchNo":"ACR60238-45","description":"ACR60238-45","productionType":"C","tentNo":14},{"batchNo":"ACR60243-45","description":"ACR60243-45","productionType":"C","tentNo":39},{"batchNo":"ACR60244-45","description":"ACR60244-45","productionType":"C","tentNo":14},{"batchNo":"ACR60246-45","description":"ACR60246-45","productionType":"C","tentNo":14},{"batchNo":"ACR60247-45","description":"ACR60247-45","productionType":"C","tentNo":42},{"batchNo":"ACR60249-45","description":"ACR60249-45","productionType":"C","tentNo":42},{"batchNo":"ACR60252-45","description":"ACR60252-45","productionType":"C","tentNo":42},{"batchNo":"ACR60253-45","description":"ACR60253-45","productionType":"C","tentNo":42},{"batchNo":"ACR60254-45","description":"ACR60254-45","productionType":"C","tentNo":42},{"batchNo":"ACR60255-45","description":"ACR60255-45","productionType":"C","tentNo":42},{"batchNo":"ACR60256-45","description":"ACR60256-45","productionType":"C","tentNo":null},{"batchNo":"ACR60260-45","description":"ACR60260-45","productionType":"C","tentNo":null},{"batchNo":"ACR60261-45","description":"ACR60261-45","productionType":"C","tentNo":null},{"batchNo":"ACR60263-45","description":"ACR60263-45","productionType":"C","tentNo":39},{"batchNo":"ACR60265-45","description":"ACR60265-45","productionType":"C","tentNo":17},{"batchNo":"ACR60268-45","description":"ACR60268-45","productionType":"C","tentNo":null},{"batchNo":"ACR60274-45","description":"ACR60274-45","productionType":"C","tentNo":42},{"batchNo":"ACR60276-45","description":"ACR60276-45","productionType":"C","tentNo":42},{"batchNo":"ACR60278-45","description":"ACR60278-45","productionType":"C","tentNo":42},{"batchNo":"ACR60279-45","description":"ACR60279-45","productionType":"C","tentNo":42},{"batchNo":"ACR60280-45","description":"ACR60280-45","productionType":"C","tentNo":34},{"batchNo":"ACR60281-45","description":"ACR60281-45","productionType":"C","tentNo":42},{"batchNo":"ACR60282-45","description":"ACR60282-45","productionType":"C","tentNo":42},{"batchNo":"ACR60285-45","description":"ACR60285-45","productionType":"C","tentNo":42},{"batchNo":"ACR60288-45","description":"ACR60288-45","productionType":"C","tentNo":null},{"batchNo":"ACR60290-45","description":"ACR60290-45","productionType":"C","tentNo":42},{"batchNo":"ACR60291-45","description":"ACR60291-45","productionType":"C","tentNo":42},{"batchNo":"ACR60293-45","description":"ACR60293-45","productionType":"C","tentNo":null},{"batchNo":"ACR60294-45","description":"ACR60294-45","productionType":"C","tentNo":42},{"batchNo":"ACR60295-45","description":"ACR60295-45","productionType":"C","tentNo":42},{"batchNo":"ACR60296-45","description":"ACR60296-45","productionType":"C","tentNo":42},{"batchNo":"ACR60297-45","description":"ACR60297-45","productionType":"C","tentNo":42},{"batchNo":"ACR60298-45","description":"ACR60298-45","productionType":"C","tentNo":42},{"batchNo":"ACR60299-45","description":"ACR60299-45","productionType":"C","tentNo":42},{"batchNo":"ACR60301-45","description":"ACR60301-45","productionType":"C","tentNo":42},{"batchNo":"ACR60302-45","description":"ACR60302-45","productionType":"C","tentNo":42},{"batchNo":"ACR60304-45","description":"ACR60304-45","productionType":"C","tentNo":42},{"batchNo":"ACR60305-45","description":"ACR60305-45","productionType":"C","tentNo":42},{"batchNo":"ACR60307-44","description":"ACR60307-44","productionType":"NC","tentNo":null},{"batchNo":"ACR60307-45","description":"ACR60307-45","productionType":"C","tentNo":39},{"batchNo":"ACR60309-45","description":"ACR60309-45","productionType":"C","tentNo":39},{"batchNo":"ACR60310-45","description":"ACR60310-45","productionType":"C","tentNo":31},{"batchNo":"ACR60312-45","description":"ACR60312-45","productionType":"C","tentNo":42},{"batchNo":"ACR60314-45","description":"ACR60314-45","productionType":"C","tentNo":42},{"batchNo":"ACR60315-45","description":"ACR60315-45","productionType":"C","tentNo":42},{"batchNo":"ACR60328-45","description":"ACR60328-45","productionType":"C","tentNo":42},{"batchNo":"ACR60329-45","description":"ACR60329-45","productionType":"C","tentNo":42},{"batchNo":"ACR60331-45","description":"ACR60331-45","productionType":"C","tentNo":42},{"batchNo":"ACR60332-45","description":"ACR60332-45","productionType":"C","tentNo":null},{"batchNo":"ACR60334-45","description":"ACR60334-45","productionType":"C","tentNo":null},{"batchNo":"ACR60335-45","description":"ACR60335-45","productionType":"C","tentNo":42},{"batchNo":"ACR60336-45","description":"ACR60336-45","productionType":"C","tentNo":42},{"batchNo":"ACR60337-45","description":"ACR60337-45","productionType":"C","tentNo":42},{"batchNo":"ACR60338-45","description":"ACR60338-45","productionType":"C","tentNo":42},{"batchNo":"ACR60339-45","description":"ACR60339-45","productionType":"C","tentNo":null},{"batchNo":"ACR60341-45","description":"ACR60341-45","productionType":"C","tentNo":42},{"batchNo":"ACR60342-45","description":"ACR60342-45","productionType":"C","tentNo":42},{"batchNo":"ACR60343-45","description":"ACR60343-45","productionType":"C","tentNo":31},{"batchNo":"ACR60369-45","description":"ACR60369-45","productionType":"C","tentNo":42},{"batchNo":"ACR60370-45","description":"ACR60370-45","productionType":"C","tentNo":42},{"batchNo":"ACR60371-44","description":"ACR60371-44","productionType":"C","tentNo":null},{"batchNo":"ACR60371-45","description":"ACR60371-45","productionType":"C","tentNo":42},{"batchNo":"ACR60372-45","description":"ACR60372-45","productionType":"C","tentNo":42},{"batchNo":"ACR60374-45","description":"ACR60374-45","productionType":"C","tentNo":42},{"batchNo":"ACR60375-45","description":"ACR60375-45","productionType":"C","tentNo":42},{"batchNo":"ACR60376-45","description":"ACR60376-45","productionType":"C","tentNo":39},{"batchNo":"ACR60377-45","description":"ACR60377-45","productionType":"C","tentNo":39},{"batchNo":"ACR60378-45","description":"ACR60378-45","productionType":"C","tentNo":39},{"batchNo":"ACR60379-45","description":"ACR60379-45","productionType":"C","tentNo":42},{"batchNo":"ACR60380-45","description":"ACR60380-45","productionType":"C","tentNo":25},{"batchNo":"ACR60381-45","description":"ACR60381-45","productionType":"C","tentNo":25},{"batchNo":"ACR60382-45","description":"ACR60382-45","productionType":"C","tentNo":43},{"batchNo":"ACR60383-45","description":"ACR60383-45","productionType":"C","tentNo":26},{"batchNo":"ACR60385-45","description":"ACR60385-45","productionType":"C","tentNo":null},{"batchNo":"ACR60386-45","description":"ACR60386-45","productionType":"C","tentNo":null},{"batchNo":"ACR60387-45","description":"ACR60387-45","productionType":"C","tentNo":14},{"batchNo":"ACR60388-45","description":"ACR60388-45","productionType":"C","tentNo":33},{"batchNo":"ACR60389-45","description":"ACR60389-45","productionType":"C","tentNo":4},{"batchNo":"ACR60390-45","description":"ACR60390-45","productionType":"C","tentNo":42},{"batchNo":"ACR60391-45","description":"ACR60391-45","productionType":"C","tentNo":42},{"batchNo":"ACR60392-45","description":"ACR60392-45","productionType":"C","tentNo":32},{"batchNo":"ACR60393-45","description":"ACR60393-45","productionType":"C","tentNo":32},{"batchNo":"ACR60394-45","description":"ACR60394-45","productionType":"C","tentNo":21},{"batchNo":"ACR60400","description":"ACR60400","productionType":"NC","tentNo":null},{"batchNo":"ACR60401","description":"ACR60401","productionType":"NC","tentNo":null},{"batchNo":"ACR60402","description":"ACR60402","productionType":"NC","tentNo":null},{"batchNo":"ACR60409","description":"ACR60409","productionType":"NC","tentNo":null},{"batchNo":"ACR60410","description":"ACR60410","productionType":"NC","tentNo":null},{"batchNo":"ACR60411","description":"ACR60411","productionType":"NC","tentNo":null},{"batchNo":"ACR60412","description":"ACR60412","productionType":"NC","tentNo":null},{"batchNo":"ACR60413","description":"ACR60413","productionType":"NC","tentNo":null},{"batchNo":"ACR60414","description":"ACR60414","productionType":"NC","tentNo":null},{"batchNo":"ACR60415","description":"ACR60415","productionType":"NC","tentNo":null},{"batchNo":"ACR60416","description":"ACR60416","productionType":"NC","tentNo":null},{"batchNo":"ACR60417","description":"ACR60417","productionType":"NC","tentNo":null},{"batchNo":"ACR60418","description":"ACR60418","productionType":"NC","tentNo":null},{"batchNo":"ACR60419","description":"ACR60419","productionType":"NC","tentNo":null},{"batchNo":"ACR60420","description":"ACR60420","productionType":"NC","tentNo":null},{"batchNo":"ACR60421","description":"ACR60421","productionType":"NC","tentNo":null},{"batchNo":"ACR60422","description":"ACR60422","productionType":"NC","tentNo":null},{"batchNo":"ACR60423","description":"ACR60423","productionType":"NC","tentNo":null},{"batchNo":"ACR60424","description":"ACR60424","productionType":"NC","tentNo":null},{"batchNo":"ACR60425","description":"ACR60425","productionType":"NC","tentNo":null},{"batchNo":"ACR60426","description":"ACR60426","productionType":"NC","tentNo":null},{"batchNo":"ACR60428","description":"ACR60428","productionType":"NC","tentNo":null},{"batchNo":"ACR60429","description":"ACR60429","productionType":"NC","tentNo":null},{"batchNo":"ACR60430","description":"ACR60430","productionType":"NC","tentNo":18},{"batchNo":"ACR60431","description":"ACR60431","productionType":"NC","tentNo":null},{"batchNo":"ACR60432","description":"ACR60432","productionType":"NC","tentNo":null},{"batchNo":"ACR60433","description":"ACR60433","productionType":"NC","tentNo":null},{"batchNo":"ACR60434","description":"ACR60434","productionType":"NC","tentNo":null},{"batchNo":"ACR60435","description":"ACR60435","productionType":"NC","tentNo":null},{"batchNo":"ACR60436","description":"ACR60436","productionType":"NC","tentNo":null},{"batchNo":"ACR60437","description":"ACR60437","productionType":"NC","tentNo":null},{"batchNo":"ACR60438","description":"ACR60438","productionType":"NC","tentNo":null},{"batchNo":"ACR60440","description":"ACR60440","productionType":"NC","tentNo":null},{"batchNo":"ACR60441","description":"ACR60441","productionType":"NC","tentNo":null},{"batchNo":"ACR60442","description":"ACR60442","productionType":"NC","tentNo":null},{"batchNo":"ACR60443","description":"ACR60443","productionType":"NC","tentNo":null},{"batchNo":"ACR60444","description":"ACR60444","productionType":"NC","tentNo":null},{"batchNo":"ACR60445","description":"ACR60445","productionType":"NC","tentNo":null},{"batchNo":"ACR60450","description":"ACR60450","productionType":"NC","tentNo":null},{"batchNo":"ACR60451","description":"ACR60451","productionType":"NC","tentNo":null},{"batchNo":"ACR60452","description":"ACR60452","productionType":"NC","tentNo":null},{"batchNo":"ACR60453","description":"ACR60453","productionType":"NC","tentNo":null},{"batchNo":"ACR60454","description":"ACR60454","productionType":"NC","tentNo":null},{"batchNo":"ACR60455","description":"ACR60455","productionType":"NC","tentNo":null},{"batchNo":"ACR60456","description":"ACR60456","productionType":"NC","tentNo":null},{"batchNo":"ACR60457","description":"ACR60457","productionType":"NC","tentNo":null},{"batchNo":"ACR60458","description":"ACR60458","productionType":"NC","tentNo":null},{"batchNo":"ACR60481","description":"ACR60481","productionType":"NC","tentNo":null},{"batchNo":"ACR60482","description":"ACR60482","productionType":"NC","tentNo":null},{"batchNo":"ACR60483","description":"ACR60483","productionType":"NC","tentNo":null},{"batchNo":"ACR60484","description":"ACR60484","productionType":"NC","tentNo":null},{"batchNo":"ACR60485","description":"ACR60485","productionType":"NC","tentNo":null},{"batchNo":"ACR60486","description":"ACR60486","productionType":"NC","tentNo":null},{"batchNo":"ACR60487","description":"ACR60487","productionType":"NC","tentNo":null},{"batchNo":"ACR60488","description":"ACR60488","productionType":"NC","tentNo":null},{"batchNo":"ACR60489","description":"ACR60489","productionType":"NC","tentNo":null},{"batchNo":"ACR60490","description":"ACR60490","productionType":"NC","tentNo":null},{"batchNo":"ACR60491","description":"ACR60491","productionType":"NC","tentNo":null},{"batchNo":"ACR60492","description":"ACR60492","productionType":"NC","tentNo":null},{"batchNo":"ACR60492-44","description":"ACR60492-44","productionType":"NC","tentNo":null},{"batchNo":"ACR60493","description":"ACR60493","productionType":"NC","tentNo":null},{"batchNo":"ACR60493-44","description":"ACR60493-44","productionType":"NC","tentNo":null},{"batchNo":"ACR60494","description":"ACR60494","productionType":"NC","tentNo":null},{"batchNo":"ACR60495","description":"ACR60495","productionType":"NC","tentNo":null},{"batchNo":"ACR60496","description":"ACR60496","productionType":"NC","tentNo":null},{"batchNo":"ACR60497","description":"ACR60497","productionType":"NC","tentNo":null},{"batchNo":"ACR60498","description":"ACR60498","productionType":"NC","tentNo":null},{"batchNo":"ACR60499","description":"ACR60499","productionType":"NC","tentNo":null},{"batchNo":"ACR60500","description":"ACR60500","productionType":"NC","tentNo":null},{"batchNo":"ACR60501","description":"ACR60501","productionType":"NC","tentNo":null},{"batchNo":"ACR60502","description":"ACR60502","productionType":"NC","tentNo":null},{"batchNo":"ACR60503","description":"ACR60503","productionType":"NC","tentNo":null},{"batchNo":"ACR60504","description":"ACR60504","productionType":"NC","tentNo":null},{"batchNo":"ACR60505","description":"ACR60505","productionType":"NC","tentNo":null},{"batchNo":"ACR60506","description":"ACR60506","productionType":"NC","tentNo":null},{"batchNo":"ACR60507","description":"ACR60507","productionType":"NC","tentNo":null},{"batchNo":"ACR60508","description":"ACR60508","productionType":"NC","tentNo":null},{"batchNo":"ACR60509","description":"ACR60509","productionType":"NC","tentNo":null},{"batchNo":"ACR60510","description":"ACR60510","productionType":"NC","tentNo":null},{"batchNo":"ACR60511","description":"ACR60511","productionType":"NC","tentNo":null},{"batchNo":"ACR60512","description":"ACR60512","productionType":"NC","tentNo":null},{"batchNo":"ACR60514","description":"ACR60514","productionType":"NC","tentNo":null},{"batchNo":"ACR60518","description":"ACR60518","productionType":"NC","tentNo":null},{"batchNo":"ACR60519","description":"ACR60519","productionType":"NC","tentNo":null},{"batchNo":"ACR60520","description":"ACR60520","productionType":"NC","tentNo":null},{"batchNo":"ACR60521","description":"ACR60521","productionType":"NC","tentNo":null},{"batchNo":"ACR60522","description":"ACR60522","productionType":"NC","tentNo":null},{"batchNo":"ACR60523","description":"ACR60523","productionType":"NC","tentNo":null},{"batchNo":"ACR60525","description":"ACR60525","productionType":"NC","tentNo":null},{"batchNo":"ACR60526","description":"ACR60526","productionType":"NC","tentNo":null},{"batchNo":"ACR60527","description":"ACR60527","productionType":"NC","tentNo":null},{"batchNo":"ACR60528","description":"ACR60528","productionType":"NC","tentNo":null},{"batchNo":"ACR60529","description":"ACR60529","productionType":"NC","tentNo":null},{"batchNo":"ACR60530","description":"ACR60530","productionType":"NC","tentNo":null},{"batchNo":"ACR60531","description":"ACR60531","productionType":"NC","tentNo":null},{"batchNo":"ACR60532","description":"ACR60532","productionType":"NC","tentNo":null},{"batchNo":"ACR60533","description":"ACR60533","productionType":"NC","tentNo":null},{"batchNo":"ACR60534","description":"ACR60534","productionType":"NC","tentNo":null},{"batchNo":"ACR60535","description":"ACR60535","productionType":"NC","tentNo":null},{"batchNo":"ACR60537","description":"ACR60537","productionType":"NC","tentNo":null},{"batchNo":"ACR60538","description":"ACR60538","productionType":"NC","tentNo":null},{"batchNo":"ACR60539","description":"ACR60539","productionType":"NC","tentNo":null},{"batchNo":"ACR60540","description":"ACR60540","productionType":"NC","tentNo":null},{"batchNo":"ACR60541","description":"ACR60541","productionType":"NC","tentNo":null},{"batchNo":"ACR60542","description":"ACR60542","productionType":"NC","tentNo":null},{"batchNo":"ACR60543","description":"ACR60543","productionType":"NC","tentNo":null},{"batchNo":"ACR60544","description":"ACR60544","productionType":"NC","tentNo":null},{"batchNo":"ACR60562","description":"ACR60562","productionType":"NC","tentNo":null},{"batchNo":"ACR60563","description":"ACR60563","productionType":"NC","tentNo":null},{"batchNo":"ACR60564","description":"ACR60564","productionType":"NC","tentNo":null},{"batchNo":"ACR60565","description":"ACR60565","productionType":"NC","tentNo":null},{"batchNo":"ACR60566","description":"ACR60566","productionType":"NC","tentNo":null},{"batchNo":"ACR60567","description":"ACR60567","productionType":"NC","tentNo":null},{"batchNo":"ACR60568","description":"ACR60568","productionType":"NC","tentNo":null},{"batchNo":"ACR60569","description":"ACR60569","productionType":"NC","tentNo":null},{"batchNo":"ACR60570","description":"ACR60570","productionType":"NC","tentNo":null},{"batchNo":"ACR60571","description":"ACR60571","productionType":"NC","tentNo":null},{"batchNo":"ACR60572","description":"ACR60572","productionType":"NC","tentNo":null},{"batchNo":"ACR60573","description":"ACR60573","productionType":"NC","tentNo":null},{"batchNo":"ACR60574","description":"ACR60574","productionType":"NC","tentNo":null},{"batchNo":"ACR60575","description":"ACR60575","productionType":"NC","tentNo":null},{"batchNo":"ACR60576","description":"ACR60576","productionType":"NC","tentNo":null},{"batchNo":"ACR60577","description":"ACR60577","productionType":"NC","tentNo":null},{"batchNo":"ACR60578","description":"ACR60578","productionType":"NC","tentNo":null},{"batchNo":"ACR60579","description":"ACR60579","productionType":"NC","tentNo":null},{"batchNo":"ACR60580","description":"ACR60580","productionType":"NC","tentNo":null},{"batchNo":"ACR60581","description":"ACR60581","productionType":"NC","tentNo":null},{"batchNo":"ACR60584","description":"ACR60584","productionType":"NC","tentNo":null},{"batchNo":"ACR60585","description":"ACR60585","productionType":"NC","tentNo":null},{"batchNo":"ACR60586","description":"ACR60586","productionType":"NC","tentNo":null},{"batchNo":"ACR60587-45","description":"ACR60587-45","productionType":"C","tentNo":null},{"batchNo":"ACR60588-45","description":"ACR60588-45","productionType":"C","tentNo":7},{"batchNo":"ACR60589","description":"ACR60589","productionType":"NC","tentNo":null},{"batchNo":"ACR60590-45","description":"ACR60590-45","productionType":"NC","tentNo":42},{"batchNo":"ACR60591","description":"ACR60591","productionType":"NC","tentNo":null},{"batchNo":"ACR60592","description":"ACR60592","productionType":"NC","tentNo":null},{"batchNo":"ACR60596","description":"ACR60596","productionType":"NC","tentNo":null},{"batchNo":"ACR60597","description":"ACR60597","productionType":"NC","tentNo":null},{"batchNo":"ACR60598","description":"ACR60598","productionType":"NC","tentNo":null},{"batchNo":"ACR60599","description":"ACR60599","productionType":"NC","tentNo":null},{"batchNo":"ACR60600","description":"ACR60600","productionType":"NC","tentNo":null},{"batchNo":"ACR60601","description":"ACR60601","productionType":"NC","tentNo":null},{"batchNo":"ACR60602","description":"ACR60602","productionType":"NC","tentNo":null},{"batchNo":"ACR60603","description":"ACR60603","productionType":"NC","tentNo":null},{"batchNo":"ACR60604","description":"ACR60604","productionType":"NC","tentNo":null},{"batchNo":"ACR60605","description":"ACR60605","productionType":"NC","tentNo":null},{"batchNo":"ACR60606","description":"ACR60606","productionType":"NC","tentNo":null},{"batchNo":"ACR60607","description":"ACR60607","productionType":"NC","tentNo":null},{"batchNo":"ACR60608","description":"ACR60608","productionType":"NC","tentNo":null},{"batchNo":"ACR60611","description":"ACR60611","productionType":"NC","tentNo":null},{"batchNo":"ACR60613-45","description":"ACR60613-45","productionType":"C","tentNo":39},{"batchNo":"ACR60614","description":"ACR60614","productionType":"NC","tentNo":null},{"batchNo":"ACR60700-44","description":"ACR60700-44","productionType":"C","tentNo":21},{"batchNo":"ACR60975-45","description":"ACR60975-45","productionType":"C","tentNo":42},{"batchNo":"ACR60978","description":"ACR60978","productionType":"NC","tentNo":null},{"batchNo":"ACR60980-45","description":"ACR60980-45","productionType":"C","tentNo":39},{"batchNo":"ACR60984-45","description":"ACR60984-45","productionType":"C","tentNo":null},{"batchNo":"ACR60990-45","description":"ACR60990-45","productionType":"C","tentNo":42},{"batchNo":"ACR61045","description":"ACR61045","productionType":"NC","tentNo":null},{"batchNo":"ACR61047-45","description":"ACR61047-45","productionType":"C","tentNo":18},{"batchNo":"ACR61048","description":"ACR61048","productionType":"NC","tentNo":null},{"batchNo":"ACR61054-45","description":"ACR61054-45","productionType":"C","tentNo":31},{"batchNo":"ACR61055-45","description":"ACR61055-45","productionType":"C","tentNo":31},{"batchNo":"ACR61056-44","description":"ACR61056-44","productionType":"C","tentNo":14},{"batchNo":"ACR61057-45","description":"ACR61057-45","productionType":"C","tentNo":31},{"batchNo":"ACR61058-44","description":"ACR61058-44","productionType":"C","tentNo":null},{"batchNo":"ACR61059-45","description":"ACR61059-45","productionType":"C","tentNo":42},{"batchNo":"ACR61124-45","description":"ACR61124-45","productionType":"C","tentNo":31},{"batchNo":"ACR61125-45","description":"ACR61125-45","productionType":"C","tentNo":31},{"batchNo":"ACR61134-45","description":"ACR61134-45","productionType":"C","tentNo":42},{"batchNo":"ACR61136-45","description":"ACR61136-45","productionType":"C","tentNo":39},{"batchNo":"ACR61137-45","description":"ACR61137-45","productionType":"C","tentNo":39},{"batchNo":"ACR61141","description":"ACR61141","productionType":"NC","tentNo":null},{"batchNo":"ACR61142","description":"ACR61142","productionType":"NC","tentNo":null},{"batchNo":"ACR61144","description":"ACR61144","productionType":"NC","tentNo":42},{"batchNo":"ACR61146","description":"ACR61146","productionType":"NC","tentNo":null},{"batchNo":"ACR61151","description":"ACR61151","productionType":"NC","tentNo":null},{"batchNo":"ACR61153","description":"ACR61153","productionType":"NC","tentNo":null},{"batchNo":"ACR61155","description":"ACR61155","productionType":"NC","tentNo":null},{"batchNo":"ACR61156","description":"ACR61156","productionType":"NC","tentNo":null},{"batchNo":"ACR61159","description":"ACR61159","productionType":"NC","tentNo":null},{"batchNo":"ACR61167","description":"ACR61167","productionType":"NC","tentNo":null},{"batchNo":"ACR61168","description":"ACR61168","productionType":"NC","tentNo":null},{"batchNo":"ACR61169","description":"ACR61169","productionType":"NC","tentNo":null},{"batchNo":"ACR61171","description":"ACR61171","productionType":"NC","tentNo":null},{"batchNo":"ACR61173","description":"ACR61173","productionType":"NC","tentNo":null},{"batchNo":"ACR61174","description":"ACR61174","productionType":"NC","tentNo":null},{"batchNo":"ACR61204","description":"ACR61204","productionType":"NC","tentNo":null},{"batchNo":"ACR61216","description":"ACR61216","productionType":"NC","tentNo":null},{"batchNo":"ACR61217","description":"ACR61217","productionType":"NC","tentNo":null},{"batchNo":"ACR61218-45","description":"ACR61218-45","productionType":"C","tentNo":31},{"batchNo":"ACR61219-44","description":"ACR61219-44","productionType":"C","tentNo":21},{"batchNo":"ACR61220-45","description":"ACR61220-45","productionType":"C","tentNo":39},{"batchNo":"ACR61230","description":"ACR61230","productionType":"NC","tentNo":null},{"batchNo":"ACR61236-45","description":"ACR61236-45","productionType":"C","tentNo":34},{"batchNo":"AE12472-45","description":"AE12472-45","productionType":"C","tentNo":28},{"batchNo":"AE12475-45","description":"AE12475-45","productionType":"C","tentNo":28},{"batchNo":"AE12499","description":"AE12499","productionType":"NC","tentNo":null},{"batchNo":"AE12500-45","description":"AE12500-45","productionType":"NC","tentNo":null},{"batchNo":"AE12501","description":"AE12501","productionType":"NC","tentNo":null},{"batchNo":"AE13871-45","description":"AE13871-45","productionType":"C","tentNo":null},{"batchNo":"AE23900-45","description":"AE23900-45","productionType":"C","tentNo":40},{"batchNo":"AE23985-45","description":"AE23985-45","productionType":"C","tentNo":10},{"batchNo":"AE25136-45","description":"AE25136-45","productionType":"C","tentNo":28},{"batchNo":"AE25171-45","description":"AE25171-45","productionType":"C","tentNo":35},{"batchNo":"AE25387-45","description":"AE25387-45","productionType":"C","tentNo":40},{"batchNo":"AE26568-44","description":"AE26568-44","productionType":"C","tentNo":14},{"batchNo":"AE27345-45","description":"AE27345-45","productionType":"C","tentNo":35},{"batchNo":"AE27374-45","description":"AE27374-45","productionType":"C","tentNo":28},{"batchNo":"AE29750","description":"AE29750","productionType":"NC","tentNo":null},{"batchNo":"AE29750-45","description":"AE29750-45","productionType":"C","tentNo":40},{"batchNo":"AE32085-45","description":"AE32085-45","productionType":"C","tentNo":null},{"batchNo":"AE32089","description":"AE32089","productionType":"NC","tentNo":null},{"batchNo":"AE32090-45","description":"AE32090-45","productionType":"C","tentNo":null},{"batchNo":"AE32825-45","description":"AE32825-45","productionType":"C","tentNo":40},{"batchNo":"AE33525","description":"AE33525","productionType":"NC","tentNo":null},{"batchNo":"AE33526","description":"AE33526","productionType":"NC","tentNo":null},{"batchNo":"AE33530","description":"AE33530","productionType":"NC","tentNo":null},{"batchNo":"AE33597-45","description":"AE33597-45","productionType":"C","tentNo":20},{"batchNo":"AE33805-44","description":"AE33805-44","productionType":"C","tentNo":null},{"batchNo":"AE33805-45","description":"AE33805-45","productionType":"C","tentNo":null},{"batchNo":"AE33809-45","description":"AE33809-45","productionType":"C","tentNo":null},{"batchNo":"AE33928-45","description":"AE33928-45","productionType":"C","tentNo":40},{"batchNo":"AE34293-45","description":"AE34293-45","productionType":"C","tentNo":null},{"batchNo":"AE34495-45","description":"AE34495-45","productionType":"C","tentNo":null},{"batchNo":"AE38520-45","description":"AE38520-45","productionType":"C","tentNo":28},{"batchNo":"AE38614-45","description":"AE38614-45","productionType":"C","tentNo":35},{"batchNo":"AE46734-45","description":"AE46734-45","productionType":"C","tentNo":null},{"batchNo":"AE55555","description":"AE55555","productionType":"NC","tentNo":null},{"batchNo":"AE95002","description":"AE95002","productionType":"NC","tentNo":null},{"batchNo":"AE95003","description":"AE95003","productionType":"NC","tentNo":null},{"batchNo":"AE95003-45","description":"AE95003-45","productionType":"C","tentNo":null},{"batchNo":"AE95009-45","description":"AE95009-45","productionType":"C","tentNo":10},{"batchNo":"AE95012-45","description":"AE95012-45","productionType":"C","tentNo":null},{"batchNo":"AE95021","description":"AE95021","productionType":"NC","tentNo":null},{"batchNo":"AE95022","description":"AE95022","productionType":"NC","tentNo":null},{"batchNo":"AE95050-45","description":"AE95050-45","productionType":"C","tentNo":35},{"batchNo":"AE95060-45","description":"AE95060-45","productionType":"C","tentNo":29},{"batchNo":"AE95061","description":"AE95061","productionType":"NC","tentNo":null},{"batchNo":"AE95062-45","description":"AE95062-45","productionType":"C","tentNo":null},{"batchNo":"AE95073-45","description":"AE95073-45","productionType":"C","tentNo":null},{"batchNo":"AE95074-44","description":"AE95074-44","productionType":"C","tentNo":null},{"batchNo":"AE95076-45","description":"AE95076-45","productionType":"C","tentNo":null},{"batchNo":"AE95077-45","description":"AE95077-45","productionType":"C","tentNo":10},{"batchNo":"AE95078-44","description":"AE95078-44","productionType":"C","tentNo":21},{"batchNo":"AE95079-45","description":"AE95079-45","productionType":"C","tentNo":28},{"batchNo":"AE95080-45","description":"AE95080-45","productionType":"C","tentNo":28},{"batchNo":"AE95082-45","description":"AE95082-45","productionType":"C","tentNo":null},{"batchNo":"AE95086-45","description":"AE95086-45","productionType":"C","tentNo":null},{"batchNo":"AE95087","description":"AE95087","productionType":"NC","tentNo":null},{"batchNo":"AE95091-45","description":"AE95091-45","productionType":"C","tentNo":40},{"batchNo":"AE95122-45","description":"AE95122-45","productionType":"C","tentNo":40},{"batchNo":"AE95137-44","description":"AE95137-44","productionType":"C","tentNo":21},{"batchNo":"AE95141-45","description":"AE95141-45","productionType":"C","tentNo":28},{"batchNo":"AE95141-45-1","description":"AE95141-45-1","productionType":"NC","tentNo":null},{"batchNo":"AE95144-44","description":"AE95144-44","productionType":"C","tentNo":14},{"batchNo":"AE95145-44","description":"AE95145-44","productionType":"C","tentNo":14},{"batchNo":"AE95146-44","description":"AE95146-44","productionType":"C","tentNo":21},{"batchNo":"AE95147-45","description":"AE95147-45","productionType":"C","tentNo":40},{"batchNo":"AE95157-45","description":"AE95157-45","productionType":"C","tentNo":null},{"batchNo":"AE95160-44","description":"AE95160-44","productionType":"C","tentNo":null},{"batchNo":"AE95161-45","description":"AE95161-45","productionType":"NC","tentNo":null},{"batchNo":"AE95165-45","description":"AE95165-45","productionType":"C","tentNo":35},{"batchNo":"AE95173","description":"AE95173","productionType":"NC","tentNo":null},{"batchNo":"AE95174","description":"AE95174","productionType":"NC","tentNo":null},{"batchNo":"AE95175","description":"AE95175","productionType":"NC","tentNo":null},{"batchNo":"AE95176-45","description":"AE95176-45","productionType":"C","tentNo":28},{"batchNo":"AE95176-45-1","description":"AE95176-45-1","productionType":"NC","tentNo":null},{"batchNo":"AE95181-44","description":"AE95181-44","productionType":"C","tentNo":21},{"batchNo":"AE95182-44","description":"AE95182-44","productionType":"C","tentNo":14},{"batchNo":"AE95183-44","description":"AE95183-44","productionType":"C","tentNo":21},{"batchNo":"AE95184-44","description":"AE95184-44","productionType":"C","tentNo":21},{"batchNo":"AE95186-45","description":"AE95186-45","productionType":"C","tentNo":14},{"batchNo":"AE95187-45","description":"AE95187-45","productionType":"C","tentNo":35},{"batchNo":"AE95205-45","description":"AE95205-45","productionType":"C","tentNo":40},{"batchNo":"AE95211-44","description":"AE95211-44","productionType":"C","tentNo":14},{"batchNo":"AE95217-45","description":"AE95217-45","productionType":"C","tentNo":40},{"batchNo":"AE95231-45","description":"AE95231-45","productionType":"C","tentNo":21},{"batchNo":"AE95232-45","description":"AE95232-45","productionType":"C","tentNo":11},{"batchNo":"AE95233-45","description":"AE95233-45","productionType":"C","tentNo":1},{"batchNo":"AE95237-44","description":"AE95237-44","productionType":"C","tentNo":null},{"batchNo":"AE95238-44","description":"AE95238-44","productionType":"C","tentNo":null},{"batchNo":"AE95238-45","description":"AE95238-45","productionType":"NC","tentNo":20},{"batchNo":"AE95239-44","description":"AE95239-44","productionType":"C","tentNo":null},{"batchNo":"AE95240-45","description":"AE95240-45","productionType":"C","tentNo":26},{"batchNo":"AE95241-45","description":"AE95241-45","productionType":"C","tentNo":27},{"batchNo":"AE95244-45","description":"AE95244-45","productionType":"C","tentNo":40},{"batchNo":"AE95245-45","description":"AE95245-45","productionType":"C","tentNo":35},{"batchNo":"AE95246-45","description":"AE95246-45","productionType":"C","tentNo":28},{"batchNo":"AE95248-45","description":"AE95248-45","productionType":"C","tentNo":28},{"batchNo":"AE95249-45","description":"AE95249-45","productionType":"C","tentNo":35},{"batchNo":"AE95259-44","description":"AE95259-44","productionType":"C","tentNo":null},{"batchNo":"AE95270-45","description":"AE95270-45","productionType":"C","tentNo":35},{"batchNo":"AG20016-45","description":"AG20016-45","productionType":"C","tentNo":1},{"batchNo":"AK21802-45","description":"AK21802-45","productionType":"C","tentNo":40},{"batchNo":"AP11340","description":"AP11340","productionType":"NC","tentNo":null},{"batchNo":"AP11345","description":"AP11345","productionType":"NC","tentNo":null},{"batchNo":"AP11350-45","description":"AP11350-45","productionType":"C","tentNo":43},{"batchNo":"AP11355-45","description":"AP11355-45","productionType":"C","tentNo":43},{"batchNo":"APS11340","description":"APS11340","productionType":"NC","tentNo":null},{"batchNo":"APS11345","description":"APS11345","productionType":"NC","tentNo":null},{"batchNo":"APS11350-45","description":"APS11350-45","productionType":"C","tentNo":43},{"batchNo":"APS11355-45","description":"APS11355-45","productionType":"C","tentNo":43},{"batchNo":"APS22792-45","description":"APS22792-45","productionType":"C","tentNo":28},{"batchNo":"AS03032-45","description":"AS03032-45","productionType":"C","tentNo":null},{"batchNo":"AS03051","description":"AS03051","productionType":"NC","tentNo":null},{"batchNo":"AS03051-44","description":"AS03051-44","productionType":"C","tentNo":null},{"batchNo":"AS18247","description":"AS18247","productionType":"NC","tentNo":null},{"batchNo":"AT10001-45","description":"AT10001-45","productionType":"C","tentNo":10},{"batchNo":"AT10002","description":"AT10002","productionType":"NC","tentNo":null},{"batchNo":"AT10003","description":"AT10003","productionType":"NC","tentNo":null},{"batchNo":"AZ10074","description":"AZ10074","productionType":"NC","tentNo":null},{"batchNo":"AZ10076-45","description":"AZ10076-45","productionType":"NC","tentNo":null},{"batchNo":"AZ10104-45","description":"AZ10104-45","productionType":"C","tentNo":7},{"batchNo":"AZ10106-45","description":"AZ10106-45","productionType":"C","tentNo":7},{"batchNo":"AZ10112-44","description":"AZ10112-44","productionType":"C","tentNo":null},{"batchNo":"AZ10118","description":"AZ10118","productionType":"NC","tentNo":null},{"batchNo":"AZ10120","description":"AZ10120","productionType":"NC","tentNo":null},{"batchNo":"AZ10142-45","description":"AZ10142-45","productionType":"C","tentNo":38},{"batchNo":"AZ10153-44","description":"AZ10153-44","productionType":"C","tentNo":20},{"batchNo":"AZ10243","description":"AZ10243","productionType":"NC","tentNo":null},{"batchNo":"AZ10249-44","description":"AZ10249-44","productionType":"C","tentNo":21},{"batchNo":"AZ10303","description":"AZ10303","productionType":"NC","tentNo":null},{"batchNo":"AZ10307","description":"AZ10307","productionType":"NC","tentNo":null},{"batchNo":"AZ10313-44","description":"AZ10313-44","productionType":"C","tentNo":21},{"batchNo":"AZ10348-44","description":"AZ10348-44","productionType":"C","tentNo":16},{"batchNo":"AZ10350-44","description":"AZ10350-44","productionType":"C","tentNo":16},{"batchNo":"AZ10355-44","description":"AZ10355-44","productionType":"C","tentNo":13},{"batchNo":"AZ10357-44","description":"AZ10357-44","productionType":"C","tentNo":13},{"batchNo":"AZ10407-45","description":"AZ10407-45","productionType":"C","tentNo":7},{"batchNo":"AZ10416","description":"AZ10416","productionType":"NC","tentNo":null},{"batchNo":"AZ10418-45","description":"AZ10418-45","productionType":"C","tentNo":7},{"batchNo":"AZ10470-45","description":"AZ10470-45","productionType":"C","tentNo":11},{"batchNo":"AZ10494-45","description":"AZ10494-45","productionType":"C","tentNo":10},{"batchNo":"AZ10509-45","description":"AZ10509-45","productionType":"C","tentNo":28},{"batchNo":"AZ10515-44","description":"AZ10515-44","productionType":"C","tentNo":13},{"batchNo":"AZ10592-44","description":"AZ10592-44","productionType":"C","tentNo":12},{"batchNo":"AZ10705-45","description":"AZ10705-45","productionType":"C","tentNo":null},{"batchNo":"AZ10974-45","description":"AZ10974-45","productionType":"C","tentNo":6},{"batchNo":"AZ10977-45","description":"AZ10977-45","productionType":"C","tentNo":6},{"batchNo":"AZ10979-45","description":"AZ10979-45","productionType":"C","tentNo":6},{"batchNo":"AZ10981-45","description":"AZ10981-45","productionType":"C","tentNo":6},{"batchNo":"AZ10984-45","description":"AZ10984-45","productionType":"C","tentNo":11},{"batchNo":"AZ12005-45","description":"AZ12005-45","productionType":"C","tentNo":null},{"batchNo":"AZ12167-45","description":"AZ12167-45","productionType":"C","tentNo":10},{"batchNo":"AZ12216-45","description":"AZ12216-45","productionType":"C","tentNo":10},{"batchNo":"AZ12221-44","description":"AZ12221-44","productionType":"C","tentNo":21},{"batchNo":"AZ13285-45","description":"AZ13285-45","productionType":"C","tentNo":null},{"batchNo":"AZ13649-44","description":"AZ13649-44","productionType":"C","tentNo":13},{"batchNo":"AZ13745-44","description":"AZ13745-44","productionType":"C","tentNo":13},{"batchNo":"AZ13950-45","description":"AZ13950-45","productionType":"C","tentNo":null},{"batchNo":"AZ15288-44","description":"AZ15288-44","productionType":"C","tentNo":null},{"batchNo":"AZ15353","description":"AZ15353","productionType":"NC","tentNo":null},{"batchNo":"AZ15594-45","description":"AZ15594-45","productionType":"C","tentNo":1},{"batchNo":"AZ15595-45","description":"AZ15595-45","productionType":"C","tentNo":1},{"batchNo":"AZ15701-45","description":"AZ15701-45","productionType":"C","tentNo":null},{"batchNo":"AZ15704-45","description":"AZ15704-45","productionType":"C","tentNo":11},{"batchNo":"AZ15884","description":"AZ15884","productionType":"NC","tentNo":null},{"batchNo":"AZ15935","description":"AZ15935","productionType":"NC","tentNo":null},{"batchNo":"AZ16251-45","description":"AZ16251-45","productionType":"NC","tentNo":null},{"batchNo":"AZ16374","description":"AZ16374","productionType":"NC","tentNo":null},{"batchNo":"AZ16375-44","description":"AZ16375-44","productionType":"C","tentNo":13},{"batchNo":"AZ16376-44","description":"AZ16376-44","productionType":"C","tentNo":13},{"batchNo":"AZ16381","description":"AZ16381","productionType":"NC","tentNo":null},{"batchNo":"AZ17224-45","description":"AZ17224-45","productionType":"C","tentNo":28},{"batchNo":"AZ17435-45","description":"AZ17435-45","productionType":"C","tentNo":25},{"batchNo":"AZ17516-45","description":"AZ17516-45","productionType":"C","tentNo":6},{"batchNo":"AZ17516-45-1","description":"AZ17516-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ17792-45","description":"AZ17792-45","productionType":"C","tentNo":5},{"batchNo":"AZ17894-45","description":"AZ17894-45","productionType":"NC","tentNo":null},{"batchNo":"AZ18115-45","description":"AZ18115-45","productionType":"C","tentNo":null},{"batchNo":"AZ18317-45","description":"AZ18317-45","productionType":"C","tentNo":5},{"batchNo":"AZ18320","description":"AZ18320","productionType":"NC","tentNo":null},{"batchNo":"AZ18324-45","description":"AZ18324-45","productionType":"C","tentNo":4},{"batchNo":"AZ18424-45","description":"AZ18424-45","productionType":"C","tentNo":7},{"batchNo":"AZ18428-45","description":"AZ18428-45","productionType":"C","tentNo":1},{"batchNo":"AZ18437-45","description":"AZ18437-45","productionType":"C","tentNo":28},{"batchNo":"AZ18440-45","description":"AZ18440-45","productionType":"C","tentNo":28},{"batchNo":"AZ18472-45","description":"AZ18472-45","productionType":"C","tentNo":null},{"batchNo":"AZ18475-45","description":"AZ18475-45","productionType":"C","tentNo":null},{"batchNo":"AZ18542-45","description":"AZ18542-45","productionType":"C","tentNo":11},{"batchNo":"AZ18547-45","description":"AZ18547-45","productionType":"C","tentNo":5},{"batchNo":"AZ18563-44","description":"AZ18563-44","productionType":"C","tentNo":13},{"batchNo":"AZ18651-45","description":"AZ18651-45","productionType":"NC","tentNo":null},{"batchNo":"AZ18656-45","description":"AZ18656-45","productionType":"C","tentNo":11},{"batchNo":"AZ18659-45","description":"AZ18659-45","productionType":"C","tentNo":null},{"batchNo":"AZ18674-44","description":"AZ18674-44","productionType":"C","tentNo":14},{"batchNo":"AZ18674-44-1","description":"AZ18674-44-1","productionType":"NC","tentNo":null},{"batchNo":"AZ18675","description":"AZ18675","productionType":"NC","tentNo":null},{"batchNo":"AZ18675-44","description":"AZ18675-44","productionType":"C","tentNo":null},{"batchNo":"AZ18786-45","description":"AZ18786-45","productionType":"C","tentNo":7},{"batchNo":"AZ18853-45","description":"AZ18853-45","productionType":"C","tentNo":2},{"batchNo":"AZ19135-45","description":"AZ19135-45","productionType":"C","tentNo":43},{"batchNo":"AZ19136-45","description":"AZ19136-45","productionType":"C","tentNo":35},{"batchNo":"AZ19145-44","description":"AZ19145-44","productionType":"C","tentNo":14},{"batchNo":"AZ19208-44","description":"AZ19208-44","productionType":"C","tentNo":13},{"batchNo":"AZ19437-45","description":"AZ19437-45","productionType":"NC","tentNo":null},{"batchNo":"AZ19438-45","description":"AZ19438-45","productionType":"NC","tentNo":null},{"batchNo":"AZ19439-45","description":"AZ19439-45","productionType":"NC","tentNo":null},{"batchNo":"AZ19441-45","description":"AZ19441-45","productionType":"C","tentNo":41},{"batchNo":"AZ19486","description":"AZ19486","productionType":"NC","tentNo":null},{"batchNo":"AZ19498","description":"AZ19498","productionType":"NC","tentNo":null},{"batchNo":"AZ19514-44","description":"AZ19514-44","productionType":"C","tentNo":null},{"batchNo":"AZ19516-44","description":"AZ19516-44","productionType":"C","tentNo":13},{"batchNo":"AZ19526-45","description":"AZ19526-45","productionType":"C","tentNo":null},{"batchNo":"AZ19527-45","description":"AZ19527-45","productionType":"C","tentNo":null},{"batchNo":"AZ19586-45","description":"AZ19586-45","productionType":"C","tentNo":43},{"batchNo":"AZ19719-45","description":"AZ19719-45","productionType":"C","tentNo":null},{"batchNo":"AZ19722-45","description":"AZ19722-45","productionType":"C","tentNo":null},{"batchNo":"AZ19755-44","description":"AZ19755-44","productionType":"C","tentNo":null},{"batchNo":"AZ19756-45","description":"AZ19756-45","productionType":"C","tentNo":null},{"batchNo":"AZ19757-44","description":"AZ19757-44","productionType":"C","tentNo":null},{"batchNo":"AZ19758","description":"AZ19758","productionType":"NC","tentNo":null},{"batchNo":"AZ19758-44","description":"AZ19758-44","productionType":"C","tentNo":null},{"batchNo":"AZ19770-44","description":"AZ19770-44","productionType":"C","tentNo":13},{"batchNo":"AZ19772-44","description":"AZ19772-44","productionType":"C","tentNo":14},{"batchNo":"AZ19774-45","description":"AZ19774-45","productionType":"C","tentNo":9},{"batchNo":"AZ19788-45","description":"AZ19788-45","productionType":"C","tentNo":null},{"batchNo":"AZ19897-45","description":"AZ19897-45","productionType":"C","tentNo":null},{"batchNo":"AZ20073-45","description":"AZ20073-45","productionType":"C","tentNo":40},{"batchNo":"AZ20146-44","description":"AZ20146-44","productionType":"C","tentNo":null},{"batchNo":"AZ20186-45","description":"AZ20186-45","productionType":"C","tentNo":null},{"batchNo":"AZ20225-45","description":"AZ20225-45","productionType":"C","tentNo":43},{"batchNo":"AZ20246-45","description":"AZ20246-45","productionType":"C","tentNo":null},{"batchNo":"AZ20255","description":"AZ20255","productionType":"NC","tentNo":null},{"batchNo":"AZ20256","description":"AZ20256","productionType":"NC","tentNo":null},{"batchNo":"AZ20257","description":"AZ20257","productionType":"NC","tentNo":null},{"batchNo":"AZ20257-45","description":"AZ20257-45","productionType":"C","tentNo":11},{"batchNo":"AZ20285","description":"AZ20285","productionType":"NC","tentNo":null},{"batchNo":"AZ20288","description":"AZ20288","productionType":"NC","tentNo":null},{"batchNo":"AZ20328-45","description":"AZ20328-45","productionType":"C","tentNo":10},{"batchNo":"AZ20357-45","description":"AZ20357-45","productionType":"C","tentNo":null},{"batchNo":"AZ20368-45","description":"AZ20368-45","productionType":"C","tentNo":11},{"batchNo":"AZ20473-45","description":"AZ20473-45","productionType":"NC","tentNo":null},{"batchNo":"AZ20527-45","description":"AZ20527-45","productionType":"C","tentNo":28},{"batchNo":"AZ20533","description":"AZ20533","productionType":"NC","tentNo":null},{"batchNo":"AZ20534","description":"AZ20534","productionType":"NC","tentNo":null},{"batchNo":"AZ20535","description":"AZ20535","productionType":"NC","tentNo":null},{"batchNo":"AZ20536","description":"AZ20536","productionType":"NC","tentNo":null},{"batchNo":"AZ20604-45","description":"AZ20604-45","productionType":"C","tentNo":28},{"batchNo":"AZ20631-45","description":"AZ20631-45","productionType":"C","tentNo":null},{"batchNo":"AZ20855-45","description":"AZ20855-45","productionType":"C","tentNo":null},{"batchNo":"AZ20964","description":"AZ20964","productionType":"NC","tentNo":null},{"batchNo":"AZ20968-44","description":"AZ20968-44","productionType":"C","tentNo":13},{"batchNo":"AZ21049-45","description":"AZ21049-45","productionType":"C","tentNo":7},{"batchNo":"AZ21049-45-1","description":"AZ21049-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ21071","description":"AZ21071","productionType":"NC","tentNo":null},{"batchNo":"AZ21122-45","description":"AZ21122-45","productionType":"C","tentNo":null},{"batchNo":"AZ21125-44","description":"AZ21125-44","productionType":"C","tentNo":null},{"batchNo":"AZ21126-44","description":"AZ21126-44","productionType":"C","tentNo":null},{"batchNo":"AZ21368-44","description":"AZ21368-44","productionType":"C","tentNo":13},{"batchNo":"AZ21420-44","description":"AZ21420-44","productionType":"C","tentNo":16},{"batchNo":"AZ21420-44-1","description":"AZ21420-44-1","productionType":"NC","tentNo":null},{"batchNo":"AZ21431-45","description":"AZ21431-45","productionType":"C","tentNo":null},{"batchNo":"AZ21433-44","description":"AZ21433-44","productionType":"C","tentNo":13},{"batchNo":"AZ21437","description":"AZ21437","productionType":"NC","tentNo":null},{"batchNo":"AZ21438","description":"AZ21438","productionType":"NC","tentNo":null},{"batchNo":"AZ21452-45","description":"AZ21452-45","productionType":"C","tentNo":null},{"batchNo":"AZ21453-45","description":"AZ21453-45","productionType":"C","tentNo":5},{"batchNo":"AZ21462-45","description":"AZ21462-45","productionType":"C","tentNo":28},{"batchNo":"AZ21553-44","description":"AZ21553-44","productionType":"C","tentNo":null},{"batchNo":"AZ21642-44","description":"AZ21642-44","productionType":"C","tentNo":13},{"batchNo":"AZ21662","description":"AZ21662","productionType":"NC","tentNo":null},{"batchNo":"AZ21763","description":"AZ21763","productionType":"NC","tentNo":null},{"batchNo":"AZ21900","description":"AZ21900","productionType":"NC","tentNo":null},{"batchNo":"AZ21901","description":"AZ21901","productionType":"NC","tentNo":null},{"batchNo":"AZ21902-45","description":"AZ21902-45","productionType":"C","tentNo":7},{"batchNo":"AZ21949-44","description":"AZ21949-44","productionType":"C","tentNo":13},{"batchNo":"AZ21950-44","description":"AZ21950-44","productionType":"C","tentNo":14},{"batchNo":"AZ22017","description":"AZ22017","productionType":"NC","tentNo":null},{"batchNo":"AZ22019-45","description":"AZ22019-45","productionType":"NC","tentNo":null},{"batchNo":"AZ22605-44","description":"AZ22605-44","productionType":"C","tentNo":null},{"batchNo":"AZ22605-45","description":"AZ22605-45","productionType":"C","tentNo":14},{"batchNo":"AZ22625-45","description":"AZ22625-45","productionType":"C","tentNo":28},{"batchNo":"AZ22625-45-1","description":"AZ22625-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ22644","description":"AZ22644","productionType":"NC","tentNo":null},{"batchNo":"AZ22670-45","description":"AZ22670-45","productionType":"C","tentNo":11},{"batchNo":"AZ22683-44","description":"AZ22683-44","productionType":"C","tentNo":14},{"batchNo":"AZ22692-44","description":"AZ22692-44","productionType":"C","tentNo":12},{"batchNo":"AZ22725-44","description":"AZ22725-44","productionType":"C","tentNo":12},{"batchNo":"AZ22791-45","description":"AZ22791-45","productionType":"C","tentNo":28},{"batchNo":"AZ22792-45","description":"AZ22792-45","productionType":"C","tentNo":null},{"batchNo":"AZ22972-45","description":"AZ22972-45","productionType":"C","tentNo":null},{"batchNo":"AZ22982-45","description":"AZ22982-45","productionType":"C","tentNo":null},{"batchNo":"AZ23014","description":"AZ23014","productionType":"NC","tentNo":null},{"batchNo":"AZ23016-44","description":"AZ23016-44","productionType":"C","tentNo":14},{"batchNo":"AZ23023-45","description":"AZ23023-45","productionType":"C","tentNo":null},{"batchNo":"AZ23070-45","description":"AZ23070-45","productionType":"C","tentNo":11},{"batchNo":"AZ23101-45","description":"AZ23101-45","productionType":"C","tentNo":11},{"batchNo":"AZ23122-44","description":"AZ23122-44","productionType":"C","tentNo":5},{"batchNo":"AZ23181-44","description":"AZ23181-44","productionType":"C","tentNo":20},{"batchNo":"AZ23181-44-1","description":"AZ23181-44-1","productionType":"NC","tentNo":null},{"batchNo":"AZ23181-44-2","description":"AZ23181-44-2","productionType":"NC","tentNo":null},{"batchNo":"AZ23181-44-3","description":"AZ23181-44-3","productionType":"NC","tentNo":null},{"batchNo":"AZ23181-44-4","description":"AZ23181-44-4","productionType":"NC","tentNo":null},{"batchNo":"AZ23227-45","description":"AZ23227-45","productionType":"C","tentNo":28},{"batchNo":"AZ23227-45-1","description":"AZ23227-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ23268","description":"AZ23268","productionType":"NC","tentNo":null},{"batchNo":"AZ23294-45","description":"AZ23294-45","productionType":"C","tentNo":7},{"batchNo":"AZ23294-45-1","description":"AZ23294-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ23357","description":"AZ23357","productionType":"NC","tentNo":null},{"batchNo":"AZ23358","description":"AZ23358","productionType":"NC","tentNo":null},{"batchNo":"AZ23363-45","description":"AZ23363-45","productionType":"C","tentNo":25},{"batchNo":"AZ23395-44","description":"AZ23395-44","productionType":"C","tentNo":12},{"batchNo":"AZ23395-44-1","description":"AZ23395-44-1","productionType":"NC","tentNo":null},{"batchNo":"AZ23395-44-2","description":"AZ23395-44-2","productionType":"NC","tentNo":null},{"batchNo":"AZ23427-45","description":"AZ23427-45","productionType":"C","tentNo":43},{"batchNo":"AZ23726-44","description":"AZ23726-44","productionType":"C","tentNo":null},{"batchNo":"AZ23912-44","description":"AZ23912-44","productionType":"C","tentNo":null},{"batchNo":"AZ24196","description":"AZ24196","productionType":"NC","tentNo":null},{"batchNo":"AZ24197","description":"AZ24197","productionType":"NC","tentNo":null},{"batchNo":"AZ24462","description":"AZ24462","productionType":"NC","tentNo":null},{"batchNo":"AZ24508-45","description":"AZ24508-45","productionType":"C","tentNo":28},{"batchNo":"AZ24691-44","description":"AZ24691-44","productionType":"C","tentNo":13},{"batchNo":"AZ24888-45","description":"AZ24888-45","productionType":"C","tentNo":35},{"batchNo":"AZ24892-45","description":"AZ24892-45","productionType":"C","tentNo":1},{"batchNo":"AZ24926-45","description":"AZ24926-45","productionType":"C","tentNo":1},{"batchNo":"AZ24937-44","description":"AZ24937-44","productionType":"C","tentNo":null},{"batchNo":"AZ24939","description":"AZ24939","productionType":"NC","tentNo":null},{"batchNo":"AZ24943-44","description":"AZ24943-44","productionType":"C","tentNo":null},{"batchNo":"AZ24947-45","description":"AZ24947-45","productionType":"C","tentNo":null},{"batchNo":"AZ24948-44","description":"AZ24948-44","productionType":"C","tentNo":null},{"batchNo":"AZ25310-45","description":"AZ25310-45","productionType":"C","tentNo":null},{"batchNo":"AZ25311-45","description":"AZ25311-45","productionType":"C","tentNo":null},{"batchNo":"AZ25426","description":"AZ25426","productionType":"NC","tentNo":null},{"batchNo":"AZ25442-44","description":"AZ25442-44","productionType":"C","tentNo":13},{"batchNo":"AZ25443","description":"AZ25443","productionType":"NC","tentNo":null},{"batchNo":"AZ25449","description":"AZ25449","productionType":"NC","tentNo":null},{"batchNo":"AZ25453-44","description":"AZ25453-44","productionType":"C","tentNo":14},{"batchNo":"AZ25480-45","description":"AZ25480-45","productionType":"C","tentNo":7},{"batchNo":"AZ25482-45","description":"AZ25482-45","productionType":"C","tentNo":11},{"batchNo":"AZ25483-45","description":"AZ25483-45","productionType":"C","tentNo":43},{"batchNo":"AZ25509-44","description":"AZ25509-44","productionType":"C","tentNo":null},{"batchNo":"AZ25605-44","description":"AZ25605-44","productionType":"C","tentNo":5},{"batchNo":"AZ25712-45","description":"AZ25712-45","productionType":"C","tentNo":40},{"batchNo":"AZ25769-45","description":"AZ25769-45","productionType":"C","tentNo":11},{"batchNo":"AZ25861","description":"AZ25861","productionType":"NC","tentNo":null},{"batchNo":"AZ25927-45","description":"AZ25927-45","productionType":"C","tentNo":11},{"batchNo":"AZ26295","description":"AZ26295","productionType":"NC","tentNo":null},{"batchNo":"AZ26878-44","description":"AZ26878-44","productionType":"C","tentNo":null},{"batchNo":"AZ26878-45","description":"AZ26878-45","productionType":"C","tentNo":5},{"batchNo":"AZ26904-45","description":"AZ26904-45","productionType":"C","tentNo":6},{"batchNo":"AZ26924-44","description":"AZ26924-44","productionType":"C","tentNo":null},{"batchNo":"AZ26924-45","description":"AZ26924-45","productionType":"C","tentNo":14},{"batchNo":"AZ26925-44","description":"AZ26925-44","productionType":"C","tentNo":null},{"batchNo":"AZ26925-45","description":"AZ26925-45","productionType":"C","tentNo":14},{"batchNo":"AZ26927","description":"AZ26927","productionType":"NC","tentNo":null},{"batchNo":"AZ26928","description":"AZ26928","productionType":"NC","tentNo":null},{"batchNo":"AZ26929","description":"AZ26929","productionType":"NC","tentNo":null},{"batchNo":"AZ26980-44","description":"AZ26980-44","productionType":"C","tentNo":21},{"batchNo":"AZ27041-45","description":"AZ27041-45","productionType":"C","tentNo":2},{"batchNo":"AZ27043","description":"AZ27043","productionType":"NC","tentNo":null},{"batchNo":"AZ27085-45","description":"AZ27085-45","productionType":"C","tentNo":11},{"batchNo":"AZ27089-45","description":"AZ27089-45","productionType":"C","tentNo":41},{"batchNo":"AZ27162-45","description":"AZ27162-45","productionType":"C","tentNo":null},{"batchNo":"AZ27326","description":"AZ27326","productionType":"NC","tentNo":null},{"batchNo":"AZ27343-44","description":"AZ27343-44","productionType":"NC","tentNo":null},{"batchNo":"AZ27343-45","description":"AZ27343-45","productionType":"NC","tentNo":null},{"batchNo":"AZ27344-44","description":"AZ27344-44","productionType":"NC","tentNo":null},{"batchNo":"AZ27344-45","description":"AZ27344-45","productionType":"NC","tentNo":null},{"batchNo":"AZ27759-45","description":"AZ27759-45","productionType":"C","tentNo":43},{"batchNo":"AZ27862-45","description":"AZ27862-45","productionType":"C","tentNo":9},{"batchNo":"AZ27889-44","description":"AZ27889-44","productionType":"C","tentNo":23},{"batchNo":"AZ27889-44-1","description":"AZ27889-44-1","productionType":"NC","tentNo":null},{"batchNo":"AZ27889-44-2","description":"AZ27889-44-2","productionType":"NC","tentNo":null},{"batchNo":"AZ28065-45","description":"AZ28065-45","productionType":"C","tentNo":null},{"batchNo":"AZ28377-45","description":"AZ28377-45","productionType":"C","tentNo":null},{"batchNo":"AZ28378-45","description":"AZ28378-45","productionType":"C","tentNo":null},{"batchNo":"AZ28411-44","description":"AZ28411-44","productionType":"C","tentNo":null},{"batchNo":"AZ28412-44","description":"AZ28412-44","productionType":"C","tentNo":null},{"batchNo":"AZ28418-44","description":"AZ28418-44","productionType":"C","tentNo":22},{"batchNo":"AZ28419-44","description":"AZ28419-44","productionType":"C","tentNo":22},{"batchNo":"AZ28428-44","description":"AZ28428-44","productionType":"C","tentNo":13},{"batchNo":"AZ28434-44","description":"AZ28434-44","productionType":"C","tentNo":13},{"batchNo":"AZ28456-44","description":"AZ28456-44","productionType":"C","tentNo":null},{"batchNo":"AZ28484-45","description":"AZ28484-45","productionType":"C","tentNo":null},{"batchNo":"AZ28505","description":"AZ28505","productionType":"NC","tentNo":null},{"batchNo":"AZ28552-45","description":"AZ28552-45","productionType":"C","tentNo":35},{"batchNo":"AZ28713-45","description":"AZ28713-45","productionType":"C","tentNo":null},{"batchNo":"AZ28809","description":"AZ28809","productionType":"NC","tentNo":null},{"batchNo":"AZ28810","description":"AZ28810","productionType":"NC","tentNo":null},{"batchNo":"AZ28819-45","description":"AZ28819-45","productionType":"C","tentNo":null},{"batchNo":"AZ28820-45","description":"AZ28820-45","productionType":"C","tentNo":11},{"batchNo":"AZ28873-45","description":"AZ28873-45","productionType":"C","tentNo":11},{"batchNo":"AZ28891-44","description":"AZ28891-44","productionType":"C","tentNo":null},{"batchNo":"AZ28917-45","description":"AZ28917-45","productionType":"C","tentNo":null},{"batchNo":"AZ29039-45","description":"AZ29039-45","productionType":"C","tentNo":10},{"batchNo":"AZ29040-45","description":"AZ29040-45","productionType":"C","tentNo":10},{"batchNo":"AZ29067-45","description":"AZ29067-45","productionType":"C","tentNo":28},{"batchNo":"AZ29083-45","description":"AZ29083-45","productionType":"C","tentNo":2},{"batchNo":"AZ29090","description":"AZ29090","productionType":"NC","tentNo":null},{"batchNo":"AZ29223-45","description":"AZ29223-45","productionType":"C","tentNo":null},{"batchNo":"AZ29224-45","description":"AZ29224-45","productionType":"C","tentNo":null},{"batchNo":"AZ29235","description":"AZ29235","productionType":"NC","tentNo":null},{"batchNo":"AZ29235-44","description":"AZ29235-44","productionType":"C","tentNo":null},{"batchNo":"AZ29235-45","description":"AZ29235-45","productionType":"C","tentNo":null},{"batchNo":"AZ29237-44","description":"AZ29237-44","productionType":"C","tentNo":10},{"batchNo":"AZ29237-45","description":"AZ29237-45","productionType":"NC","tentNo":null},{"batchNo":"AZ29241-44","description":"AZ29241-44","productionType":"C","tentNo":12},{"batchNo":"AZ29290-45","description":"AZ29290-45","productionType":"C","tentNo":null},{"batchNo":"AZ29291-45","description":"AZ29291-45","productionType":"C","tentNo":28},{"batchNo":"AZ29292-45","description":"AZ29292-45","productionType":"C","tentNo":28},{"batchNo":"AZ29293-45","description":"AZ29293-45","productionType":"C","tentNo":28},{"batchNo":"AZ29294-45","description":"AZ29294-45","productionType":"C","tentNo":28},{"batchNo":"AZ29295-45","description":"AZ29295-45","productionType":"C","tentNo":5},{"batchNo":"AZ29296-45","description":"AZ29296-45","productionType":"C","tentNo":5},{"batchNo":"AZ29317-45","description":"AZ29317-45","productionType":"C","tentNo":10},{"batchNo":"AZ29319-45","description":"AZ29319-45","productionType":"C","tentNo":null},{"batchNo":"AZ29320-45","description":"AZ29320-45","productionType":"C","tentNo":null},{"batchNo":"AZ29569-45","description":"AZ29569-45","productionType":"C","tentNo":5},{"batchNo":"AZ29628-45","description":"AZ29628-45","productionType":"C","tentNo":3},{"batchNo":"AZ29632","description":"AZ29632","productionType":"NC","tentNo":null},{"batchNo":"AZ29647-45","description":"AZ29647-45","productionType":"C","tentNo":6},{"batchNo":"AZ29888-45","description":"AZ29888-45","productionType":"C","tentNo":11},{"batchNo":"AZ29898-45","description":"AZ29898-45","productionType":"C","tentNo":7},{"batchNo":"AZ30076-44","description":"AZ30076-44","productionType":"C","tentNo":null},{"batchNo":"AZ30079-45","description":"AZ30079-45","productionType":"C","tentNo":43},{"batchNo":"AZ30093-45","description":"AZ30093-45","productionType":"C","tentNo":28},{"batchNo":"AZ30284-45","description":"AZ30284-45","productionType":"C","tentNo":null},{"batchNo":"AZ30394","description":"AZ30394","productionType":"NC","tentNo":null},{"batchNo":"AZ30415-44","description":"AZ30415-44","productionType":"C","tentNo":1},{"batchNo":"AZ30415-45","description":"AZ30415-45","productionType":"C","tentNo":null},{"batchNo":"AZ30416-44","description":"AZ30416-44","productionType":"C","tentNo":13},{"batchNo":"AZ30454-45","description":"AZ30454-45","productionType":"C","tentNo":28},{"batchNo":"AZ30455-45","description":"AZ30455-45","productionType":"C","tentNo":null},{"batchNo":"AZ30457-45","description":"AZ30457-45","productionType":"C","tentNo":9},{"batchNo":"AZ30476","description":"AZ30476","productionType":"NC","tentNo":null},{"batchNo":"AZ30541-45","description":"AZ30541-45","productionType":"C","tentNo":11},{"batchNo":"AZ30605-45","description":"AZ30605-45","productionType":"C","tentNo":null},{"batchNo":"AZ30606-45","description":"AZ30606-45","productionType":"C","tentNo":28},{"batchNo":"AZ30656-45","description":"AZ30656-45","productionType":"C","tentNo":11},{"batchNo":"AZ31048-45","description":"AZ31048-45","productionType":"C","tentNo":10},{"batchNo":"AZ31089-45","description":"AZ31089-45","productionType":"C","tentNo":43},{"batchNo":"AZ31189","description":"AZ31189","productionType":"NC","tentNo":null},{"batchNo":"AZ31228-45","description":"AZ31228-45","productionType":"C","tentNo":11},{"batchNo":"AZ31512-45","description":"AZ31512-45","productionType":"C","tentNo":28},{"batchNo":"AZ31512-45-1","description":"AZ31512-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ31513-45","description":"AZ31513-45","productionType":"C","tentNo":11},{"batchNo":"AZ31788","description":"AZ31788","productionType":"NC","tentNo":null},{"batchNo":"AZ32585","description":"AZ32585","productionType":"C","tentNo":null},{"batchNo":"AZ32586","description":"AZ32586","productionType":"C","tentNo":null},{"batchNo":"AZ32587-45","description":"AZ32587-45","productionType":"C","tentNo":11},{"batchNo":"AZ32596-44","description":"AZ32596-44","productionType":"C","tentNo":16},{"batchNo":"AZ32597-44","description":"AZ32597-44","productionType":"C","tentNo":16},{"batchNo":"AZ32600-45","description":"AZ32600-45","productionType":"C","tentNo":9},{"batchNo":"AZ32601-45","description":"AZ32601-45","productionType":"C","tentNo":10},{"batchNo":"AZ32602","description":"AZ32602","productionType":"NC","tentNo":null},{"batchNo":"AZ32604-45","description":"AZ32604-45","productionType":"C","tentNo":1},{"batchNo":"AZ32639-44","description":"AZ32639-44","productionType":"C","tentNo":19},{"batchNo":"AZ32640","description":"AZ32640","productionType":"NC","tentNo":null},{"batchNo":"AZ32641","description":"AZ32641","productionType":"NC","tentNo":null},{"batchNo":"AZ33071-45","description":"AZ33071-45","productionType":"C","tentNo":26},{"batchNo":"AZ33189-45","description":"AZ33189-45","productionType":"C","tentNo":27},{"batchNo":"AZ35683-44","description":"AZ35683-44","productionType":"C","tentNo":13},{"batchNo":"AZ35685-44","description":"AZ35685-44","productionType":"C","tentNo":14},{"batchNo":"AZ36007-45","description":"AZ36007-45","productionType":"C","tentNo":11},{"batchNo":"AZ36014-45","description":"AZ36014-45","productionType":"C","tentNo":28},{"batchNo":"AZ36016-45","description":"AZ36016-45","productionType":"C","tentNo":11},{"batchNo":"AZ36018-45","description":"AZ36018-45","productionType":"C","tentNo":43},{"batchNo":"AZ36022-44","description":"AZ36022-44","productionType":"C","tentNo":14},{"batchNo":"AZ36023-45","description":"AZ36023-45","productionType":"C","tentNo":null},{"batchNo":"AZ36185-44","description":"AZ36185-44","productionType":"C","tentNo":13},{"batchNo":"AZ36473-44","description":"AZ36473-44","productionType":"C","tentNo":18},{"batchNo":"AZ36477-45","description":"AZ36477-45","productionType":"C","tentNo":28},{"batchNo":"AZ36843-45","description":"AZ36843-45","productionType":"C","tentNo":10},{"batchNo":"AZ36844-45","description":"AZ36844-45","productionType":"C","tentNo":28},{"batchNo":"AZ36850-44","description":"AZ36850-44","productionType":"C","tentNo":21},{"batchNo":"AZ36899-45","description":"AZ36899-45","productionType":"C","tentNo":null},{"batchNo":"AZ38150-45","description":"AZ38150-45","productionType":"C","tentNo":7},{"batchNo":"AZ38159-44","description":"AZ38159-44","productionType":"C","tentNo":null},{"batchNo":"AZ38159-44-1","description":"AZ38159-44-1","productionType":"NC","tentNo":null},{"batchNo":"AZ38159-45","description":"AZ38159-45","productionType":"C","tentNo":1},{"batchNo":"AZ38262-45","description":"AZ38262-45","productionType":"C","tentNo":38},{"batchNo":"AZ39155-45","description":"AZ39155-45","productionType":"C","tentNo":35},{"batchNo":"AZ44493-45","description":"AZ44493-45","productionType":"C","tentNo":40},{"batchNo":"AZ46431-45","description":"AZ46431-45","productionType":"C","tentNo":26},{"batchNo":"AZ75001-45","description":"AZ75001-45","productionType":"C","tentNo":null},{"batchNo":"AZ75012-45","description":"AZ75012-45","productionType":"C","tentNo":null},{"batchNo":"AZ75026-45","description":"AZ75026-45","productionType":"C","tentNo":40},{"batchNo":"AZ75027-44","description":"AZ75027-44","productionType":"C","tentNo":null},{"batchNo":"AZ75029-45","description":"AZ75029-45","productionType":"C","tentNo":null},{"batchNo":"AZ75030-45","description":"AZ75030-45","productionType":"C","tentNo":11},{"batchNo":"AZ75042","description":"AZ75042","productionType":"NC","tentNo":null},{"batchNo":"AZ75043","description":"AZ75043","productionType":"NC","tentNo":null},{"batchNo":"AZ75043-45","description":"AZ75043-45","productionType":"C","tentNo":null},{"batchNo":"AZ75044-45","description":"AZ75044-45","productionType":"C","tentNo":11},{"batchNo":"AZ75045-45","description":"AZ75045-45","productionType":"C","tentNo":null},{"batchNo":"AZ75074-45","description":"AZ75074-45","productionType":"C","tentNo":1},{"batchNo":"AZ75092-44","description":"AZ75092-44","productionType":"C","tentNo":13},{"batchNo":"AZ75093-44","description":"AZ75093-44","productionType":"C","tentNo":null},{"batchNo":"AZ75102-45","description":"AZ75102-45","productionType":"C","tentNo":27},{"batchNo":"AZ75114-45","description":"AZ75114-45","productionType":"C","tentNo":null},{"batchNo":"AZ75119-45","description":"AZ75119-45","productionType":"C","tentNo":10},{"batchNo":"AZ75120","description":"AZ75120","productionType":"NC","tentNo":38},{"batchNo":"AZ75121-45","description":"AZ75121-45","productionType":"C","tentNo":1},{"batchNo":"AZ75129-44","description":"AZ75129-44","productionType":"C","tentNo":13},{"batchNo":"AZ75136-45","description":"AZ75136-45","productionType":"C","tentNo":null},{"batchNo":"AZ75146-45","description":"AZ75146-45","productionType":"C","tentNo":24},{"batchNo":"AZ75147-45","description":"AZ75147-45","productionType":"C","tentNo":null},{"batchNo":"AZ75148","description":"AZ75148","productionType":"NC","tentNo":null},{"batchNo":"AZ75149","description":"AZ75149","productionType":"NC","tentNo":null},{"batchNo":"AZ75158","description":"AZ75158","productionType":"NC","tentNo":null},{"batchNo":"AZ75159-44","description":"AZ75159-44","productionType":"C","tentNo":null},{"batchNo":"AZ75160-44","description":"AZ75160-44","productionType":"C","tentNo":21},{"batchNo":"AZ75175-44","description":"AZ75175-44","productionType":"C","tentNo":null},{"batchNo":"AZ75203","description":"AZ75203","productionType":"NC","tentNo":null},{"batchNo":"AZ75204-45","description":"AZ75204-45","productionType":"C","tentNo":null},{"batchNo":"AZ75206-45","description":"AZ75206-45","productionType":"C","tentNo":25},{"batchNo":"AZ75212-44","description":"AZ75212-44","productionType":"C","tentNo":null},{"batchNo":"AZ75213","description":"AZ75213","productionType":"NC","tentNo":null},{"batchNo":"AZ75221","description":"AZ75221","productionType":"NC","tentNo":null},{"batchNo":"AZ75221-44","description":"AZ75221-44","productionType":"C","tentNo":null},{"batchNo":"AZ75221-45","description":"AZ75221-45","productionType":"C","tentNo":1},{"batchNo":"AZ75229-44","description":"AZ75229-44","productionType":"C","tentNo":14},{"batchNo":"AZ75256-45","description":"AZ75256-45","productionType":"C","tentNo":25},{"batchNo":"AZ75257-44","description":"AZ75257-44","productionType":"C","tentNo":13},{"batchNo":"AZ75258-44","description":"AZ75258-44","productionType":"C","tentNo":14},{"batchNo":"AZ75259","description":"AZ75259","productionType":"NC","tentNo":null},{"batchNo":"AZ75260","description":"AZ75260","productionType":"NC","tentNo":null},{"batchNo":"AZ75264-45","description":"AZ75264-45","productionType":"C","tentNo":null},{"batchNo":"AZ75267-44","description":"AZ75267-44","productionType":"C","tentNo":14},{"batchNo":"AZ75269-45","description":"AZ75269-45","productionType":"C","tentNo":null},{"batchNo":"AZ75270-45","description":"AZ75270-45","productionType":"C","tentNo":null},{"batchNo":"AZ75271-45","description":"AZ75271-45","productionType":"C","tentNo":null},{"batchNo":"AZ75272-45","description":"AZ75272-45","productionType":"C","tentNo":null},{"batchNo":"AZ75273-45","description":"AZ75273-45","productionType":"C","tentNo":null},{"batchNo":"AZ75274-45","description":"AZ75274-45","productionType":"C","tentNo":null},{"batchNo":"AZ75275-45","description":"AZ75275-45","productionType":"C","tentNo":null},{"batchNo":"AZ75277-45","description":"AZ75277-45","productionType":"C","tentNo":29},{"batchNo":"AZ75278-45","description":"AZ75278-45","productionType":"C","tentNo":2},{"batchNo":"AZ75279-45","description":"AZ75279-45","productionType":"C","tentNo":4},{"batchNo":"AZ75280","description":"AZ75280","productionType":"NC","tentNo":null},{"batchNo":"AZ75285-45","description":"AZ75285-45","productionType":"C","tentNo":null},{"batchNo":"AZ75286-45","description":"AZ75286-45","productionType":"C","tentNo":null},{"batchNo":"AZ75287-45","description":"AZ75287-45","productionType":"C","tentNo":28},{"batchNo":"AZ75288-45","description":"AZ75288-45","productionType":"C","tentNo":28},{"batchNo":"AZ75289-44","description":"AZ75289-44","productionType":"C","tentNo":18},{"batchNo":"AZ75289-45","description":"AZ75289-45","productionType":"C","tentNo":null},{"batchNo":"AZ75290-44","description":"AZ75290-44","productionType":"C","tentNo":21},{"batchNo":"AZ75291-45","description":"AZ75291-45","productionType":"C","tentNo":null},{"batchNo":"AZ75292-45","description":"AZ75292-45","productionType":"C","tentNo":18},{"batchNo":"AZ75300-45","description":"AZ75300-45","productionType":"C","tentNo":2},{"batchNo":"AZ75302-44","description":"AZ75302-44","productionType":"C","tentNo":null},{"batchNo":"AZ75306-44","description":"AZ75306-44","productionType":"C","tentNo":17},{"batchNo":"AZ75308-45","description":"AZ75308-45","productionType":"C","tentNo":null},{"batchNo":"AZ75309-45","description":"AZ75309-45","productionType":"C","tentNo":null},{"batchNo":"AZ75310","description":"AZ75310","productionType":"NC","tentNo":null},{"batchNo":"AZ75311-44","description":"AZ75311-44","productionType":"C","tentNo":22},{"batchNo":"AZ75311-44-1","description":"AZ75311-44-1","productionType":"NC","tentNo":null},{"batchNo":"AZ75312-45","description":"AZ75312-45","productionType":"C","tentNo":1},{"batchNo":"AZ75313","description":"AZ75313","productionType":"NC","tentNo":null},{"batchNo":"AZ75315-45","description":"AZ75315-45","productionType":"C","tentNo":null},{"batchNo":"AZ75326-45","description":"AZ75326-45","productionType":"C","tentNo":null},{"batchNo":"AZ75344-45","description":"AZ75344-45","productionType":"C","tentNo":2},{"batchNo":"AZ75348-44","description":"AZ75348-44","productionType":"C","tentNo":null},{"batchNo":"AZ75352-45","description":"AZ75352-45","productionType":"C","tentNo":null},{"batchNo":"AZ75353-45","description":"AZ75353-45","productionType":"C","tentNo":null},{"batchNo":"AZ75354-45","description":"AZ75354-45","productionType":"C","tentNo":43},{"batchNo":"AZ75366-44","description":"AZ75366-44","productionType":"C","tentNo":null},{"batchNo":"AZ75371-45","description":"AZ75371-45","productionType":"C","tentNo":null},{"batchNo":"AZ75372-45","description":"AZ75372-45","productionType":"C","tentNo":1},{"batchNo":"AZ75373-45","description":"AZ75373-45","productionType":"C","tentNo":1},{"batchNo":"AZ75374-45","description":"AZ75374-45","productionType":"C","tentNo":1},{"batchNo":"AZ75377-44","description":"AZ75377-44","productionType":"C","tentNo":13},{"batchNo":"AZ75378-44","description":"AZ75378-44","productionType":"C","tentNo":14},{"batchNo":"AZ75425-45","description":"AZ75425-45","productionType":"C","tentNo":1},{"batchNo":"AZ75427","description":"AZ75427","productionType":"NC","tentNo":null},{"batchNo":"AZ75427-44","description":"AZ75427-44","productionType":"C","tentNo":null},{"batchNo":"AZ75428-45","description":"AZ75428-45","productionType":"C","tentNo":1},{"batchNo":"AZ75486","description":"AZ75486","productionType":"NC","tentNo":null},{"batchNo":"AZ75487","description":"AZ75487","productionType":"NC","tentNo":null},{"batchNo":"AZ75488","description":"AZ75488","productionType":"NC","tentNo":null},{"batchNo":"AZ75489","description":"AZ75489","productionType":"NC","tentNo":null},{"batchNo":"AZ75490","description":"AZ75490","productionType":"NC","tentNo":null},{"batchNo":"AZ75495","description":"AZ75495","productionType":"NC","tentNo":null},{"batchNo":"AZ75498-45","description":"AZ75498-45","productionType":"C","tentNo":9},{"batchNo":"AZ75499-45","description":"AZ75499-45","productionType":"C","tentNo":9},{"batchNo":"AZ75501-45","description":"AZ75501-45","productionType":"C","tentNo":30},{"batchNo":"AZ75502","description":"AZ75502","productionType":"NC","tentNo":null},{"batchNo":"AZ75503-44","description":"AZ75503-44","productionType":"C","tentNo":32},{"batchNo":"AZ75504","description":"AZ75504","productionType":"NC","tentNo":null},{"batchNo":"AZ75505","description":"AZ75505","productionType":"NC","tentNo":null},{"batchNo":"AZ75506-45","description":"AZ75506-45","productionType":"C","tentNo":null},{"batchNo":"AZ75508-45","description":"AZ75508-45","productionType":"C","tentNo":null},{"batchNo":"AZ75510-45","description":"AZ75510-45","productionType":"C","tentNo":28},{"batchNo":"AZ75511-45","description":"AZ75511-45","productionType":"C","tentNo":25},{"batchNo":"AZ75523-44","description":"AZ75523-44","productionType":"C","tentNo":14},{"batchNo":"AZ75524-44","description":"AZ75524-44","productionType":"C","tentNo":null},{"batchNo":"AZ75544","description":"AZ75544","productionType":"NC","tentNo":null},{"batchNo":"AZ75546-45","description":"AZ75546-45","productionType":"C","tentNo":25},{"batchNo":"AZ75547","description":"AZ75547","productionType":"NC","tentNo":null},{"batchNo":"AZ75548","description":"AZ75548","productionType":"NC","tentNo":null},{"batchNo":"AZ75551-45","description":"AZ75551-45","productionType":"C","tentNo":40},{"batchNo":"AZ75557-45","description":"AZ75557-45","productionType":"C","tentNo":4},{"batchNo":"AZ75558-45","description":"AZ75558-45","productionType":"C","tentNo":7},{"batchNo":"AZ75559-45","description":"AZ75559-45","productionType":"C","tentNo":4},{"batchNo":"AZ75562-45","description":"AZ75562-45","productionType":"C","tentNo":4},{"batchNo":"AZ75563-45","description":"AZ75563-45","productionType":"C","tentNo":null},{"batchNo":"AZ75564-45","description":"AZ75564-45","productionType":"C","tentNo":27},{"batchNo":"AZ75565-45","description":"AZ75565-45","productionType":"C","tentNo":4},{"batchNo":"AZ75567-45","description":"AZ75567-45","productionType":"C","tentNo":7},{"batchNo":"AZ75580-45","description":"AZ75580-45","productionType":"C","tentNo":null},{"batchNo":"AZ75581-44","description":"AZ75581-44","productionType":"C","tentNo":7},{"batchNo":"AZ75582-44","description":"AZ75582-44","productionType":"C","tentNo":null},{"batchNo":"AZ75583-45","description":"AZ75583-45","productionType":"C","tentNo":null},{"batchNo":"AZ75586-45","description":"AZ75586-45","productionType":"C","tentNo":1},{"batchNo":"AZ75589-44","description":"AZ75589-44","productionType":"C","tentNo":21},{"batchNo":"AZ75590-44","description":"AZ75590-44","productionType":"C","tentNo":21},{"batchNo":"AZ75592-44","description":"AZ75592-44","productionType":"C","tentNo":18},{"batchNo":"AZ75592-44-1","description":"AZ75592-44-1","productionType":"NC","tentNo":null},{"batchNo":"AZ75595-45","description":"AZ75595-45","productionType":"C","tentNo":26},{"batchNo":"AZ75595-45-1","description":"AZ75595-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ75598-45","description":"AZ75598-45","productionType":"C","tentNo":41},{"batchNo":"AZ75599","description":"AZ75599","productionType":"NC","tentNo":null},{"batchNo":"AZ75599-45-1","description":"AZ75599-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ75622-45","description":"AZ75622-45","productionType":"C","tentNo":10},{"batchNo":"AZ75623-45","description":"AZ75623-45","productionType":"C","tentNo":10},{"batchNo":"AZ75627-44","description":"AZ75627-44","productionType":"C","tentNo":14},{"batchNo":"AZ75650-44","description":"AZ75650-44","productionType":"C","tentNo":18},{"batchNo":"AZ75694-45","description":"AZ75694-45","productionType":"C","tentNo":2},{"batchNo":"AZ75708-45","description":"AZ75708-45","productionType":"C","tentNo":null},{"batchNo":"AZ75710-44","description":"AZ75710-44","productionType":"C","tentNo":14},{"batchNo":"AZ75729-45","description":"AZ75729-45","productionType":"C","tentNo":null},{"batchNo":"AZ75732-45","description":"AZ75732-45","productionType":"C","tentNo":null},{"batchNo":"AZ75733-45","description":"AZ75733-45","productionType":"C","tentNo":null},{"batchNo":"AZ75736-45","description":"AZ75736-45","productionType":"C","tentNo":null},{"batchNo":"AZ75737-45","description":"AZ75737-45","productionType":"C","tentNo":null},{"batchNo":"AZ75739-45","description":"AZ75739-45","productionType":"C","tentNo":1},{"batchNo":"AZ75742-45","description":"AZ75742-45","productionType":"C","tentNo":null},{"batchNo":"AZ75743-45","description":"AZ75743-45","productionType":"C","tentNo":null},{"batchNo":"AZ75744-45","description":"AZ75744-45","productionType":"C","tentNo":43},{"batchNo":"AZ75746","description":"AZ75746","productionType":"NC","tentNo":null},{"batchNo":"AZ75747-45","description":"AZ75747-45","productionType":"C","tentNo":43},{"batchNo":"AZ75760-44","description":"AZ75760-44","productionType":"C","tentNo":14},{"batchNo":"AZ75762-45","description":"AZ75762-45","productionType":"C","tentNo":25},{"batchNo":"AZ75763-44","description":"AZ75763-44","productionType":"C","tentNo":20},{"batchNo":"AZ75764-44","description":"AZ75764-44","productionType":"C","tentNo":21},{"batchNo":"AZ75791-45","description":"AZ75791-45","productionType":"C","tentNo":43},{"batchNo":"AZ75792-45","description":"AZ75792-45","productionType":"C","tentNo":43},{"batchNo":"AZ75793-45","description":"AZ75793-45","productionType":"C","tentNo":43},{"batchNo":"AZ75804-45","description":"AZ75804-45","productionType":"C","tentNo":2},{"batchNo":"AZ75805-45","description":"AZ75805-45","productionType":"C","tentNo":10},{"batchNo":"AZ75806-44","description":"AZ75806-44","productionType":"C","tentNo":null},{"batchNo":"AZ75807-45","description":"AZ75807-45","productionType":"C","tentNo":18},{"batchNo":"AZ75808-44","description":"AZ75808-44","productionType":"C","tentNo":null},{"batchNo":"AZ75815-45","description":"AZ75815-45","productionType":"C","tentNo":28},{"batchNo":"AZ75818-45","description":"AZ75818-45","productionType":"C","tentNo":null},{"batchNo":"AZ75819-45","description":"AZ75819-45","productionType":"C","tentNo":null},{"batchNo":"AZ75820-45","description":"AZ75820-45","productionType":"C","tentNo":null},{"batchNo":"AZ75832-45","description":"AZ75832-45","productionType":"C","tentNo":43},{"batchNo":"AZ75833-45","description":"AZ75833-45","productionType":"C","tentNo":43},{"batchNo":"AZ75834-45","description":"AZ75834-45","productionType":"C","tentNo":43},{"batchNo":"AZ75834-45-1","description":"AZ75834-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ75835-45","description":"AZ75835-45","productionType":"C","tentNo":43},{"batchNo":"AZ75836-45","description":"AZ75836-45","productionType":"C","tentNo":43},{"batchNo":"AZ75836-45-1","description":"AZ75836-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ75839-45","description":"AZ75839-45","productionType":"C","tentNo":null},{"batchNo":"AZ75856-45","description":"AZ75856-45","productionType":"C","tentNo":43},{"batchNo":"AZ75857-45","description":"AZ75857-45","productionType":"C","tentNo":2},{"batchNo":"AZ75859-45","description":"AZ75859-45","productionType":"C","tentNo":null},{"batchNo":"AZ75864-45","description":"AZ75864-45","productionType":"C","tentNo":2},{"batchNo":"AZ75875-45","description":"AZ75875-45","productionType":"C","tentNo":10},{"batchNo":"AZ75880-45","description":"AZ75880-45","productionType":"C","tentNo":26},{"batchNo":"AZ75881-45","description":"AZ75881-45","productionType":"C","tentNo":41},{"batchNo":"AZ75901-45","description":"AZ75901-45","productionType":"C","tentNo":24},{"batchNo":"AZ75904-45","description":"AZ75904-45","productionType":"C","tentNo":null},{"batchNo":"AZ75905-45","description":"AZ75905-45","productionType":"C","tentNo":24},{"batchNo":"AZ75925-45","description":"AZ75925-45","productionType":"C","tentNo":43},{"batchNo":"AZ75926-45","description":"AZ75926-45","productionType":"C","tentNo":25},{"batchNo":"AZ75941-44","description":"AZ75941-44","productionType":"C","tentNo":16},{"batchNo":"AZ75957-45","description":"AZ75957-45","productionType":"C","tentNo":27},{"batchNo":"AZ75958-45","description":"AZ75958-45","productionType":"C","tentNo":1},{"batchNo":"AZ75959-44","description":"AZ75959-44","productionType":"C","tentNo":null},{"batchNo":"AZ75962-44","description":"AZ75962-44","productionType":"C","tentNo":15},{"batchNo":"AZ75963-45","description":"AZ75963-45","productionType":"C","tentNo":7},{"batchNo":"AZ75967-45","description":"AZ75967-45","productionType":"C","tentNo":7},{"batchNo":"AZ75969-44","description":"AZ75969-44","productionType":"C","tentNo":22},{"batchNo":"AZ76016-44","description":"AZ76016-44","productionType":"C","tentNo":21},{"batchNo":"AZ76026-44","description":"AZ76026-44","productionType":"C","tentNo":null},{"batchNo":"AZ76058-45","description":"AZ76058-45","productionType":"C","tentNo":null},{"batchNo":"AZ76061-45","description":"AZ76061-45","productionType":"C","tentNo":35},{"batchNo":"AZ76062-45","description":"AZ76062-45","productionType":"C","tentNo":null},{"batchNo":"AZ76063-45","description":"AZ76063-45","productionType":"C","tentNo":null},{"batchNo":"AZ76082-44","description":"AZ76082-44","productionType":"C","tentNo":null},{"batchNo":"AZ76121-45","description":"AZ76121-45","productionType":"C","tentNo":43},{"batchNo":"AZ76121-45-1","description":"AZ76121-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ76122-45","description":"AZ76122-45","productionType":"C","tentNo":43},{"batchNo":"AZ76122-45-1","description":"AZ76122-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ76125-44","description":"AZ76125-44","productionType":"C","tentNo":null},{"batchNo":"AZ76163-45","description":"AZ76163-45","productionType":"C","tentNo":43},{"batchNo":"AZ76164-45","description":"AZ76164-45","productionType":"C","tentNo":43},{"batchNo":"AZ76172-45","description":"AZ76172-45","productionType":"C","tentNo":43},{"batchNo":"AZ76173-45","description":"AZ76173-45","productionType":"C","tentNo":43},{"batchNo":"AZ76174-45","description":"AZ76174-45","productionType":"C","tentNo":43},{"batchNo":"AZ76174-45-1","description":"AZ76174-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ76175-45","description":"AZ76175-45","productionType":"C","tentNo":43},{"batchNo":"AZ76175-45-1","description":"AZ76175-45-1","productionType":"NC","tentNo":null},{"batchNo":"AZ76176-45","description":"AZ76176-45","productionType":"C","tentNo":43},{"batchNo":"AZ76176-45-1","description":"AZ76176-45-1","productionType":"C","tentNo":null},{"batchNo":"AZ76178-45","description":"AZ76178-45","productionType":"C","tentNo":10},{"batchNo":"AZ76188-45","description":"AZ76188-45","productionType":"C","tentNo":10},{"batchNo":"AZ76189-45","description":"AZ76189-45","productionType":"C","tentNo":10},{"batchNo":"AZ76192-44","description":"AZ76192-44","productionType":"C","tentNo":21},{"batchNo":"AZ76199-44","description":"AZ76199-44","productionType":"C","tentNo":14},{"batchNo":"AZ76288-45","description":"AZ76288-45","productionType":"C","tentNo":10},{"batchNo":"AZ76289-45","description":"AZ76289-45","productionType":"C","tentNo":10},{"batchNo":"AZ95254-45","description":"AZ95254-45","productionType":"C","tentNo":null},{"batchNo":"CC18937-45","description":"CC18937-45","productionType":"NC","tentNo":null},{"batchNo":"CP00015","description":"CP00015","productionType":"NC","tentNo":null},{"batchNo":"CP00027","description":"CP00027","productionType":"NC","tentNo":null},{"batchNo":"CP00089","description":"CP00089","productionType":"NC","tentNo":null},{"batchNo":"CP00094","description":"CP00094","productionType":"NC","tentNo":null},{"batchNo":"CP00137","description":"CP00137","productionType":"NC","tentNo":null},{"batchNo":"CR50175-45","description":"CR50175-45","productionType":"C","tentNo":1},{"batchNo":"CR50187-45","description":"CR50187-45","productionType":"C","tentNo":1},{"batchNo":"CR51194-45","description":"CR51194-45","productionType":"NC","tentNo":null},{"batchNo":"CR52829-45","description":"CR52829-45","productionType":"C","tentNo":null},{"batchNo":"CR53035-44","description":"CR53035-44","productionType":"NC","tentNo":null},{"batchNo":"DC14818-45","description":"DC14818-45","productionType":"C","tentNo":35},{"batchNo":"DC16132-45","description":"DC16132-45","productionType":"C","tentNo":40},{"batchNo":"DC16139","description":"DC16139","productionType":"NC","tentNo":null},{"batchNo":"DC16174-45","description":"DC16174-45","productionType":"C","tentNo":10},{"batchNo":"DC16183-44","description":"DC16183-44","productionType":"C","tentNo":13},{"batchNo":"DC16193-45","description":"DC16193-45","productionType":"C","tentNo":40},{"batchNo":"DC16207-44","description":"DC16207-44","productionType":"C","tentNo":21},{"batchNo":"DC16225","description":"DC16225","productionType":"NC","tentNo":null},{"batchNo":"DC16293-44","description":"DC16293-44","productionType":"C","tentNo":21},{"batchNo":"DC16298-44","description":"DC16298-44","productionType":"C","tentNo":21},{"batchNo":"DC16336","description":"DC16336","productionType":"C","tentNo":null},{"batchNo":"DC16436-44","description":"DC16436-44","productionType":"C","tentNo":null},{"batchNo":"DC16436-45","description":"DC16436-45","productionType":"C","tentNo":14},{"batchNo":"DC16532-45","description":"DC16532-45","productionType":"C","tentNo":40},{"batchNo":"DC16870-45","description":"DC16870-45","productionType":"C","tentNo":10},{"batchNo":"DC17453-45","description":"DC17453-45","productionType":"C","tentNo":null},{"batchNo":"DC17471-45","description":"DC17471-45","productionType":"C","tentNo":null},{"batchNo":"DC17600-45","description":"DC17600-45","productionType":"C","tentNo":null},{"batchNo":"DC17688-45","description":"DC17688-45","productionType":"C","tentNo":40},{"batchNo":"DC17994-44","description":"DC17994-44","productionType":"C","tentNo":13},{"batchNo":"DC18467-45","description":"DC18467-45","productionType":"C","tentNo":40},{"batchNo":"DC18663-45","description":"DC18663-45","productionType":"C","tentNo":27},{"batchNo":"DC18667","description":"DC18667","productionType":"NC","tentNo":null},{"batchNo":"DC18668","description":"DC18668","productionType":"NC","tentNo":null},{"batchNo":"DC18668-45","description":"DC18668-45","productionType":"C","tentNo":null},{"batchNo":"DC18689-44","description":"DC18689-44","productionType":"C","tentNo":12},{"batchNo":"DC18934","description":"DC18934","productionType":"NC","tentNo":null},{"batchNo":"DC18982","description":"DC18982","productionType":"NC","tentNo":null},{"batchNo":"DC18983","description":"DC18983","productionType":"NC","tentNo":null},{"batchNo":"DC19453-44","description":"DC19453-44","productionType":"C","tentNo":null},{"batchNo":"DC24041","description":"DC24041","productionType":"NC","tentNo":null},{"batchNo":"DC24042","description":"DC24042","productionType":"NC","tentNo":null},{"batchNo":"DC24043-45","description":"DC24043-45","productionType":"C","tentNo":28},{"batchNo":"DC24059-45","description":"DC24059-45","productionType":"C","tentNo":10},{"batchNo":"DC24083-45","description":"DC24083-45","productionType":"C","tentNo":11},{"batchNo":"DC24088-45","description":"DC24088-45","productionType":"C","tentNo":1},{"batchNo":"DC24091-45","description":"DC24091-45","productionType":"C","tentNo":35},{"batchNo":"DC24107-45","description":"DC24107-45","productionType":"C","tentNo":40},{"batchNo":"DC25010","description":"DC25010","productionType":"NC","tentNo":null},{"batchNo":"DC27408-45","description":"DC27408-45","productionType":"C","tentNo":null},{"batchNo":"DC27447","description":"DC27447","productionType":"NC","tentNo":null},{"batchNo":"DC27631-44","description":"DC27631-44","productionType":"C","tentNo":14},{"batchNo":"DC28058-45","description":"DC28058-45","productionType":"C","tentNo":40},{"batchNo":"DC28059-45","description":"DC28059-45","productionType":"C","tentNo":null},{"batchNo":"DC28114-45","description":"DC28114-45","productionType":"C","tentNo":40},{"batchNo":"DC28356-45","description":"DC28356-45","productionType":"C","tentNo":null},{"batchNo":"DC28509-44","description":"DC28509-44","productionType":"C","tentNo":null},{"batchNo":"DC30302-45","description":"DC30302-45","productionType":"C","tentNo":null},{"batchNo":"DC30335-45","description":"DC30335-45","productionType":"C","tentNo":40},{"batchNo":"DC30427-45","description":"DC30427-45","productionType":"C","tentNo":26},{"batchNo":"DC30602-45","description":"DC30602-45","productionType":"C","tentNo":8},{"batchNo":"DC31103-45","description":"DC31103-45","productionType":"C","tentNo":40},{"batchNo":"DC31358-45","description":"DC31358-45","productionType":"C","tentNo":6},{"batchNo":"DC40918-44","description":"DC40918-44","productionType":"C","tentNo":null},{"batchNo":"DC40920-44","description":"DC40920-44","productionType":"C","tentNo":null},{"batchNo":"DC40922-44","description":"DC40922-44","productionType":"C","tentNo":null},{"batchNo":"DC40923-44","description":"DC40923-44","productionType":"C","tentNo":null},{"batchNo":"DC40932-44","description":"DC40932-44","productionType":"C","tentNo":null},{"batchNo":"DC40940-44","description":"DC40940-44","productionType":"C","tentNo":null},{"batchNo":"DC40948-45","description":"DC40948-45","productionType":"C","tentNo":null},{"batchNo":"DC42436-44","description":"DC42436-44","productionType":"C","tentNo":null},{"batchNo":"DC42506-45","description":"DC42506-45","productionType":"C","tentNo":null},{"batchNo":"DC42513-45","description":"DC42513-45","productionType":"C","tentNo":null},{"batchNo":"DC43604-45","description":"DC43604-45","productionType":"C","tentNo":null},{"batchNo":"DQ00006","description":"DQ00006","productionType":"NC","tentNo":null},{"batchNo":"DQ03422","description":"DQ03422","productionType":"NC","tentNo":null},{"batchNo":"DQ03519-45","description":"DQ03519-45","productionType":"C","tentNo":null},{"batchNo":"DQ03520","description":"DQ03520","productionType":"NC","tentNo":null},{"batchNo":"DQ03526","description":"DQ03526","productionType":"NC","tentNo":null},{"batchNo":"DQ07394","description":"DQ07394","productionType":"NC","tentNo":null},{"batchNo":"DQ07608","description":"DQ07608","productionType":"NC","tentNo":null},{"batchNo":"DQ08097-45","description":"DQ08097-45","productionType":"C","tentNo":11},{"batchNo":"DQ11128-45","description":"DQ11128-45","productionType":"C","tentNo":null},{"batchNo":"DQ11129-45","description":"DQ11129-45","productionType":"C","tentNo":null},{"batchNo":"DQ12091","description":"DQ12091","productionType":"NC","tentNo":null},{"batchNo":"DQ12191-45","description":"DQ12191-45","productionType":"C","tentNo":null},{"batchNo":"DQ12442","description":"DQ12442","productionType":"NC","tentNo":null},{"batchNo":"DQ12442-44","description":"DQ12442-44","productionType":"C","tentNo":null},{"batchNo":"DQ13487-45","description":"DQ13487-45","productionType":"C","tentNo":null},{"batchNo":"DQ13488-45","description":"DQ13488-45","productionType":"C","tentNo":40},{"batchNo":"DQ15440-45","description":"DQ15440-45","productionType":"C","tentNo":25},{"batchNo":"DQ16797-44","description":"DQ16797-44","productionType":"C","tentNo":null},{"batchNo":"DQ16938-44","description":"DQ16938-44","productionType":"C","tentNo":null},{"batchNo":"DQ17328-44","description":"DQ17328-44","productionType":"C","tentNo":null},{"batchNo":"DQ18572-44","description":"DQ18572-44","productionType":"C","tentNo":null},{"batchNo":"DQ18770-44","description":"DQ18770-44","productionType":"C","tentNo":null},{"batchNo":"DQ18863-45","description":"DQ18863-45","productionType":"C","tentNo":null},{"batchNo":"DQ19316-45","description":"DQ19316-45","productionType":"C","tentNo":null},{"batchNo":"DQ19316-64","description":"DQ19316-64","productionType":"C","tentNo":null},{"batchNo":"DQ19384-44","description":"DQ19384-44","productionType":"C","tentNo":null},{"batchNo":"DQ19384-45","description":"DQ19384-45","productionType":"C","tentNo":null},{"batchNo":"DQ19968-44","description":"DQ19968-44","productionType":"C","tentNo":null},{"batchNo":"DQ26979-45","description":"DQ26979-45","productionType":"C","tentNo":null},{"batchNo":"DQ29494-45","description":"DQ29494-45","productionType":"C","tentNo":null},{"batchNo":"DQ33807-44","description":"DQ33807-44","productionType":"C","tentNo":null},{"batchNo":"DQ38995","description":"DQ38995","productionType":"NC","tentNo":null},{"batchNo":"DQ40200-45","description":"DQ40200-45","productionType":"C","tentNo":null},{"batchNo":"DQ50817-45","description":"DQ50817-45","productionType":"C","tentNo":25},{"batchNo":"DQ80411-45","description":"DQ80411-45","productionType":"C","tentNo":24},{"batchNo":"DQ80414","description":"DQ80414","productionType":"NC","tentNo":null},{"batchNo":"DQ80428-44","description":"DQ80428-44","productionType":"C","tentNo":12},{"batchNo":"DQ80428-45","description":"DQ80428-45","productionType":"C","tentNo":null},{"batchNo":"DQ85051-45","description":"DQ85051-45","productionType":"C","tentNo":null},{"batchNo":"DQ85052-45","description":"DQ85052-45","productionType":"C","tentNo":null},{"batchNo":"DQ85067","description":"DQ85067","productionType":"NC","tentNo":null},{"batchNo":"DQ85068-45","description":"DQ85068-45","productionType":"C","tentNo":null},{"batchNo":"DQ85106","description":"DQ85106","productionType":"NC","tentNo":null},{"batchNo":"DQ85107-45","description":"DQ85107-45","productionType":"C","tentNo":null},{"batchNo":"DQ85111-45","description":"DQ85111-45","productionType":"C","tentNo":null},{"batchNo":"DQ85118","description":"DQ85118","productionType":"NC","tentNo":null},{"batchNo":"DQ85161","description":"DQ85161","productionType":"NC","tentNo":null},{"batchNo":"DQ85162-45","description":"DQ85162-45","productionType":"C","tentNo":25},{"batchNo":"DQ85163","description":"DQ85163","productionType":"NC","tentNo":null},{"batchNo":"DQ85164","description":"DQ85164","productionType":"NC","tentNo":null},{"batchNo":"DQ85165","description":"DQ85165","productionType":"NC","tentNo":null},{"batchNo":"DQ85166-45","description":"DQ85166-45","productionType":"C","tentNo":39},{"batchNo":"DQ85167-45","description":"DQ85167-45","productionType":"C","tentNo":2},{"batchNo":"KAZ19757-44","description":"KAZ19757-44","productionType":"C","tentNo":2},{"batchNo":"KAZ19758-44","description":"KAZ19758-44","productionType":"C","tentNo":21},{"batchNo":"KAZ21553-44","description":"KAZ21553-44","productionType":"C","tentNo":21},{"batchNo":"KAZ23014","description":"KAZ23014","productionType":"NC","tentNo":null},{"batchNo":"KAZ23912-44","description":"KAZ23912-44","productionType":"C","tentNo":21},{"batchNo":"KAZ25781-44","description":"KAZ25781-44","productionType":"C","tentNo":18},{"batchNo":"KAZ25782","description":"KAZ25782","productionType":"NC","tentNo":null},{"batchNo":"KAZ27447","description":"KAZ27447","productionType":"NC","tentNo":null},{"batchNo":"PS11399-44","description":"PS11399-44","productionType":"C","tentNo":null},{"batchNo":"T1","description":"T1","productionType":"NC","tentNo":null},{"batchNo":"Z20048-44","description":"Z20048-44","productionType":"C","tentNo":14},{"batchNo":"Z20164-45","description":"Z20164-45","productionType":"C","tentNo":1},{"batchNo":"Z20725","description":"Z20725","productionType":"NC","tentNo":null},{"batchNo":"Z25595-45","description":"Z25595-45","productionType":"C","tentNo":1},{"batchNo":"Z27589","description":"Z27589","productionType":"NC","tentNo":null},{"batchNo":"Z30966","description":"Z30966","productionType":"NC","tentNo":null},{"batchNo":"Z31421-45","description":"Z31421-45","productionType":"C","tentNo":1},{"batchNo":"Z32754","description":"Z32754","productionType":"NC","tentNo":null},{"batchNo":"Z35899-R","description":"Z35899-R","productionType":"NC","tentNo":null},{"batchNo":"Z36674","description":"Z36674","productionType":"NC","tentNo":null},{"batchNo":"Z39137-44","description":"Z39137-44","productionType":"C","tentNo":22},{"batchNo":"Z39808-45","description":"Z39808-45","productionType":"C","tentNo":null},{"batchNo":"Z39813","description":"Z39813","productionType":"NC","tentNo":null},{"batchNo":"Z41856","description":"Z41856","productionType":"NC","tentNo":null},{"batchNo":"Z47886","description":"Z47886","productionType":"NC","tentNo":null},{"batchNo":"Z70303","description":"Z70303","productionType":"NC","tentNo":null},{"batchNo":"Z70317-45","description":"Z70317-45","productionType":"C","tentNo":1},{"batchNo":"Z70318-45","description":"Z70318-45","productionType":"C","tentNo":1},{"batchNo":"Z70375-45","description":"Z70375-45","productionType":"C","tentNo":null},{"batchNo":"Z70401-45","description":"Z70401-45","productionType":"C","tentNo":null},{"batchNo":"Z71049-45","description":"Z71049-45","productionType":"C","tentNo":1},{"batchNo":"Z71054","description":"Z71054","productionType":"NC","tentNo":null},{"batchNo":"Z71060","description":"Z71060","productionType":"NC","tentNo":null},{"batchNo":"Z72020-44","description":"Z72020-44","productionType":"C","tentNo":12},{"batchNo":"Z72375-44","description":"Z72375-44","productionType":"C","tentNo":null},{"batchNo":"AZ76043-45","description":"AZ76043-45","productionType":"C","tentNo":28},{"batchNo":"AZ75921","description":"AZ75921","productionType":"NC","tentNo":null},{"batchNo":"AZ76088-45","description":"AZ76088-45","productionType":"C","tentNo":24},{"batchNo":"AZ76036-44","description":"AZ76036-44","productionType":"C","tentNo":null},{"batchNo":"AZ76260","description":"AZ76260","productionType":"NC","tentNo":null},{"batchNo":"AZ75942","description":"AZ75942","productionType":"NC","tentNo":null},{"batchNo":"AZ76034-45","description":"AZ76034-45","productionType":"C","tentNo":10},{"batchNo":"AE95256-45","description":"AE95256-45","productionType":"C","tentNo":28},{"batchNo":"Z71799","description":"Z71799","productionType":"NC","tentNo":null},{"batchNo":"AE95164-45","description":"AE95164-45","productionType":"C","tentNo":null},{"batchNo":"AZ76035-45","description":"AZ76035-45","productionType":"C","tentNo":28},{"batchNo":"AZ75929-45","description":"AZ75929-45","productionType":"C","tentNo":43},{"batchNo":"DQ13669-45","description":"DQ13669-45","productionType":"C","tentNo":10},{"batchNo":"AZ10055-45","description":"AZ10055-45","productionType":"C","tentNo":10},{"batchNo":"ACR61141-45","description":"اهرم تعویض دنده","productionType":"C","tentNo":42},{"batchNo":"ACR61142-45","description":"اهرم تعویض دنده","productionType":"C","tentNo":42},{"batchNo":"ACR61146-45","description":"مجموعه ی اهرم جک تخلیه","productionType":"C","tentNo":42},{"batchNo":"ACR61147-45","description":"شاسی اصلی پلاتفرم راننده","productionType":"C","tentNo":31},{"batchNo":"ACR61148-45","description":"سینی اهرم ها","productionType":"C","tentNo":31},{"batchNo":"ACR61149-45","description":"پایه شاسی پلاتفرم راننده","productionType":"C","tentNo":31},{"batchNo":"ACR61150-45","description":"مجموعه پدال","productionType":"C","tentNo":42},{"batchNo":"ACR61151-45","description":"مجموعه قفل اهرم","productionType":"C","tentNo":42},{"batchNo":"ACR61152-45","description":"کاور جلوی داشبورد","productionType":"C","tentNo":31},{"batchNo":"ACR61153-45","description":"کاور باک روغن","productionType":"C","tentNo":31},{"batchNo":"ACR61154-45","description":"کاور اهرم ها","productionType":"C","tentNo":39},{"batchNo":"ACR61155-45","description":"مجموعه ی اهرم کلش کش","productionType":"C","tentNo":42},{"batchNo":"ACR61156-45","description":"محور اهرم فرمان","productionType":"C","tentNo":42},{"batchNo":"ACR61159-45","description":"اهرم فرمان","productionType":"C","tentNo":42},{"batchNo":"ACR61161-45","description":"لولاای بالای پایه نگهدارنده گرین تانک","productionType":"C","tentNo":31},{"batchNo":"ACR61162-45","description":"اهرم دنده عقب و جلو","productionType":"C","tentNo":42},{"batchNo":"ACR61164-45","description":"پله متحرک","productionType":"C","tentNo":39},{"batchNo":"ACR61165-45","description":"پله ثابت","productionType":"C","tentNo":39},{"batchNo":"ACR61166-45","description":"قفل نگهدارنده ی لولا - جوشکاری","productionType":"C","tentNo":31},{"batchNo":"ACR61167-45","description":"رابط اهرم","productionType":"C","tentNo":42},{"batchNo":"ACR61168-45","description":"بازوی اهرم","productionType":"C","tentNo":42},{"batchNo":"ACR61169-45","description":"محور اهرم روی موتور","productionType":"C","tentNo":42},{"batchNo":"ACR61171-45","description":"واسط صفحه اهرم ها","productionType":"C","tentNo":42},{"batchNo":"ACR61173-45","description":"دستگیره پلاتفرم راننده","productionType":"C","tentNo":42},{"batchNo":"ACR61174-45","description":"واسط اهرم پولی هرزگرد","productionType":"C","tentNo":42},{"batchNo":"ACR61176-45","description":"اهرم راه انداز خرمنکوب","productionType":"C","tentNo":42},{"batchNo":"ACR61203-45","description":"مجموعه جوشکاری کاور رادیاتور","productionType":"C","tentNo":39},{"batchNo":"ACR61208-45","description":"منبری صندلی راننده -مربوط به پلاتفرم راننده بهینه","productionType":"C","tentNo":39},{"batchNo":"ACR61230-45","description":"مجموعه تنظیم زنجیر سفت کن","productionType":"C","tentNo":32},{"batchNo":"ACR61237-45","description":"نگهدارنده باک","productionType":"C","tentNo":34},{"batchNo":"AZ18115","description":"پیچ نگهدارنده","productionType":"C","tentNo":10},{"batchNo":"AZ75045","description":"مجموعه بست و پیچ","productionType":"C","tentNo":1},{"batchNo":"AZ75348-45","description":"مجموعه حفاظ شفت پشت پلاتفرم برش - سمت چپ","productionType":"C","tentNo":14},{"batchNo":"AZ75506","description":"مجموعه دیسک تنظیم پروانه","productionType":"C","tentNo":1},{"batchNo":"AZ75508","description":"نگهدارنده بازوی کلش کش چپ","productionType":"C","tentNo":11},{"batchNo":"AZ76208-45","description":"مجموعه مهاربند رادياتور","productionType":"C","tentNo":10},{"batchNo":"DQ33807-45","description":"مجموعه جوشکاری درب جعبه فیوز","productionType":"C","tentNo":14},{"batchNo":"Z70811-45","description":"ورق کفی پدال کلاچ","productionType":"C","tentNo":10},{"batchNo":"Z70812-45","description":"ورق کفی پدال های ترمز","productionType":"C","tentNo":10},{"batchNo":"AZ75427-45","description":"مجموعه لوله هواکش موتور یوچای 4 سیلندر","productionType":"C","tentNo":1},{"batchNo":"AZ76200-45","description":"مجموعه میله تنظیم گاز موتور یوچای - 6 سیلندر","productionType":"C","tentNo":28},{"batchNo":"AZ76292-45","description":"پوشش گاورنر","productionType":"C","tentNo":14},{"batchNo":"AYC12291-45","description":"میله تعویض دنده بیرونی","productionType":"C","tentNo":1},{"batchNo":"AYC12888-45","description":"میله تعویض دنده داخلی","productionType":"C","tentNo":1},{"batchNo":"AZ75821-45","description":"صفحه شمارنده دور باد","productionType":"C","tentNo":1},{"batchNo":"AZ76021-44","description":"داشبورد 1075","productionType":"C","tentNo":1},{"batchNo":"AZ76025-45","description":"مجموعه تقویتی متوسط سقف گرین تانک","productionType":"C","tentNo":1},{"batchNo":"AZ76027-45","description":"کاور شیلنگ های کولر","productionType":"C","tentNo":1},{"batchNo":"AZ76044-45","description":"پایه سیم گاز روی موتور","productionType":"C","tentNo":1},{"batchNo":"AZ76082-45","description":"منبری صندلی 1075","productionType":"C","tentNo":1},{"batchNo":"AZ76262-45","description":"مجموعه پدال های ترمز و کلاچ  1075","productionType":"C","tentNo":1},{"batchNo":"Z71964-45","description":"پایه نگهدارنده فنر  جک خرمنکوب","productionType":"C","tentNo":1},{"batchNo":"AZ76317","description":"شفت  استوانه  پلاتفرم","productionType":"C","tentNo":6},{"batchNo":"AZ22911-45","description":"نگهدارنده","productionType":"C","tentNo":10},{"batchNo":"AZ75533-45","description":"مجموعه پایه دیوایدر راست","productionType":"C","tentNo":10},{"batchNo":"AZ76258-44","description":"پیچ تنظیم پوزی تورک","productionType":"C","tentNo":10},{"batchNo":"DQ13827-45","description":"شفت اهرم گاز","productionType":"C","tentNo":10},{"batchNo":"AZ76005-45","description":"پین نگهدارنده جک دوبل فیدرهاوس 1075","productionType":"C","tentNo":11},{"batchNo":"AE95213-45","description":"شاسی پیکاپ 455","productionType":"C","tentNo":11},{"batchNo":"AZ75979-44","description":"دیواره داشبورد 1075","productionType":"C","tentNo":12},{"batchNo":"AZ76004-45","description":"درب لولای گرین تانک","productionType":"C","tentNo":13},{"batchNo":"AE95152-44","description":"درب ذوزنقه ای 455","productionType":"C","tentNo":13},{"batchNo":"AZ76313-44","description":"مجموعه جلو پنجره - نقطه جوش","productionType":"C","tentNo":21},{"batchNo":"ACR61058-45","description":"سینی چپ","productionType":"C","tentNo":14},{"batchNo":"AZ75820-44","description":"پایه  سینی  پشت  موتور  1075","productionType":"C","tentNo":14},{"batchNo":"AZ75924-45","description":"پایه شیر تقسیم اصلی","productionType":"C","tentNo":14},{"batchNo":"AZ76036-45","description":"کاور اهرم دو تایی 1075","productionType":"C","tentNo":14},{"batchNo":"AZ21950-45","description":"حفاظ دیواره راست","productionType":"C","tentNo":14},{"batchNo":"AZ21950-46","description":"حفاظ دیواره راست","productionType":"C","tentNo":14},{"batchNo":"AZ76318","description":"کاور پشت سمت راست پلتفرم برش","productionType":"C","tentNo":14},{"batchNo":"AZ21420-45","description":"پوسته گرین تانک 1055","productionType":"C","tentNo":16},{"batchNo":"AZ21420-46","description":"پوسته گرین تانک 1055","productionType":"C","tentNo":16},{"batchNo":"AZ75941-45","description":"پوسته گرین تانک 1075","productionType":"C","tentNo":16},{"batchNo":"AZ75941-46","description":"پوسته گرین تانک 1075","productionType":"C","tentNo":16},{"batchNo":"AE95272-44","description":"مجموعه کاور بیضی جلوی چنگک - نقطه جوش","productionType":"C","tentNo":17},{"batchNo":"AZ76019-44","description":"پوسته کله الواتور دانه","productionType":"C","tentNo":17},{"batchNo":"AZ75947-44","description":"مجموعه واسطه الواتور","productionType":"C","tentNo":17},{"batchNo":"AZ75892-44","description":"الواتور کوتاه(دانه بر 1075","productionType":"C","tentNo":17},{"batchNo":"AZ76125","description":"كاور سمت راست پلاتفرم برش","productionType":"C","tentNo":17},{"batchNo":"AZ75592-45","description":"سینی راهنمای گندم","productionType":"C","tentNo":20},{"batchNo":"AE95237-45","description":"دیواره عقب چنگک455","productionType":"C","tentNo":20},{"batchNo":"AE95239-45","description":"سینی جلو جنگک 455","productionType":"C","tentNo":19},{"batchNo":"AE95250-44","description":"مجموعه توری راست","productionType":"C","tentNo":19},{"batchNo":"AE95251-44","description":"مجموعه توری چپ","productionType":"C","tentNo":19},{"batchNo":"AE95259-45","description":"مجموعه درب ذوزنقه ای بیلر چنگکی","productionType":"C","tentNo":20},{"batchNo":"AZ76015-44","description":"مجموعه دیوار دور انباری چپ","productionType":"C","tentNo":21},{"batchNo":"AZ76017-44","description":"مجموعه دیوار دور انباری  جلو","productionType":"C","tentNo":21},{"batchNo":"AZ76018-44","description":"مجموعه دیوار دور انباری  عقب","productionType":"C","tentNo":21},{"batchNo":"AZ76087-44","description":"مجموعه درب ثابت بازدید کابین","productionType":"C","tentNo":24},{"batchNo":"AZ76187-45","description":"مجموعه پایه کمپرسور موتور  160 - یوچای - 1075","productionType":"C","tentNo":43},{"batchNo":"AZ75806-45","description":"مجموعه سینی راست","productionType":"C","tentNo":27},{"batchNo":"AZ75808","description":"مجموعه سینی چپ","productionType":"C","tentNo":28},{"batchNo":"AZ76012-45","description":"پایه نگهدارنده کپسول","productionType":"C","tentNo":27},{"batchNo":"AZ76029-45","description":"پایه اهرم تسمه سفت کن","productionType":"C","tentNo":27},{"batchNo":"AE95243-45","description":"لوله هادی چنگک455","productionType":"C","tentNo":28},{"batchNo":"AE95257-45","description":"سینی دو خم پیکاپ","productionType":"C","tentNo":28},{"batchNo":"AE95263-45","description":"نگهدارنده جک پیکاپ","productionType":"C","tentNo":28},{"batchNo":"AE32085","description":"بازوی پیستون","productionType":"C","tentNo":28},{"batchNo":"AE95254-45","description":"میله تراکم  پیکاپ","productionType":"C","tentNo":35},{"batchNo":"AZ76026-45","description":"مجموعه تقویتی بلند سقف گرین تانک","productionType":"C","tentNo":40},{"batchNo":"AZ76032-45","description":"مجموعه گارد چپ کابین","productionType":"C","tentNo":40},{"batchNo":"AZ76033-45","description":"مجموعه گارد راست کابین","productionType":"C","tentNo":40},{"batchNo":"ACR61252-45","description":"تسمه نگهدارنده باک گازوئیل","productionType":"C","tentNo":42},{"batchNo":"AZ75928-45","description":"پایه راه انداز جک تخلیه","productionType":"C","tentNo":43},{"batchNo":"AZ75934-45","description":"پایه نگهدارنده جک دستگاه جلو","productionType":"C","tentNo":43},{"batchNo":"AZ75937-45","description":"راهنمای راه انداز فیدرهاوس","productionType":"C","tentNo":43},{"batchNo":"AZ75938-45","description":"پایه راه انداز فیدرهاوس","productionType":"C","tentNo":43},{"batchNo":"AZ75955-45","description":"پایه جک  خرمنکوب","productionType":"C","tentNo":43},{"batchNo":"AZ75960-45","description":"لوله تنظیم باد","productionType":"C","tentNo":43},{"batchNo":"75277","description":"75277","productionType":"C","tentNo":null},{"batchNo":"29295","description":"29295","productionType":"C","tentNo":null},{"batchNo":"29296","description":"29296","productionType":"C","tentNo":null},{"batchNo":"75279","description":"75279","productionType":"C","tentNo":null},{"batchNo":"23268","description":"23268","productionType":"NC","tentNo":null},{"batchNo":"27889","description":"27889","productionType":"C","tentNo":null},{"batchNo":"75598","description":"75598","productionType":"C","tentNo":null},{"batchNo":"75045","description":"75045","productionType":"C","tentNo":null},{"batchNo":"32597","description":"32597","productionType":"C","tentNo":null},{"batchNo":"75501\\","description":"75501\\","productionType":"C","tentNo":null}]};
+(function () {
+  var CATALOG = window.__WELDING_OFFLINE_CATALOG__;
+  var AREA_SCOPE = (CATALOG.areaKey || "default").toLowerCase();
+  var STORAGE_KEY = "mit.welding.offlineHtmlKit.queue.v3." + AREA_SCOPE;
+  var SESSION_KEY = "mit.welding.offlineHtmlKit.session.v1." + AREA_SCOPE;
+  var MAX_HELPERS = 8;
+  var MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+  var workers = CATALOG.workers || [];
+  var batches = CATALOG.batches || [];
+  var ui = CATALOG.ui || {};
+  var helpers = [];
+  var sessionWorker = null;
+  var selJy, selJm, selJd;
+  var calJy, calJm;
+
+  function $(id) { return document.getElementById(id); }
+  function normCode(v){
+    return String(v||"").trim()
+      .replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))})
+      .replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d))})
+      .replace(/\s+/g,"");
+  }
+  function findWorkerByPersonnel(code){
+    var s=normCode(code);if(!s)return null;var i,w,p,c;
+    for(i=0;i<workers.length;i++){
+      w=workers[i];p=normCode(w.personnelNumber);c=normCode(w.code);
+      if(p===s||c===s)return w;
+    }
+    return null;
+  }
+  function loadSession(){
+    try{
+      var raw=localStorage.getItem(SESSION_KEY);if(!raw)return null;
+      var s=JSON.parse(raw);if(!s||!s.personnelCode)return null;
+      var w=findWorkerByPersonnel(s.personnelCode);
+      if(!w){localStorage.removeItem(SESSION_KEY);return null}
+      return w;
+    }catch(e){return null}
+  }
+  function saveSession(w){
+    localStorage.setItem(SESSION_KEY,JSON.stringify({
+      personnelCode:normCode(w.personnelNumber||w.code),
+      workerId:w.id,
+      fullName:w.fullName||""
+    }));
+  }
+  function clearSession(){localStorage.removeItem(SESSION_KEY);sessionWorker=null}
+  function loginFlash(text,ok){
+    var el=$("loginFlash");if(!el)return;
+    el.className="msg "+(ok?"ok":"err");el.textContent=text;
+  }
+  function applySessionWorker(w){
+    sessionWorker=w;
+    $("workerQ").value=workerLabel(w);
+    $("workerHint").textContent="قفل: "+workerLabel(w);
+    $("sessionWho").textContent=(w.fullName||"")+(w.personnelNumber||w.code?" · "+(w.personnelNumber||w.code):"");
+    updateMeChip();
+    $("userBar").classList.remove("hidden");
+    $("loginGate").classList.add("hidden");
+    $("appMain").classList.remove("hidden");
+    setSticky(true);
+    helpers=helpers.filter(function(h){return h.workerId!==w.id});
+    fillDatalists();
+    renderHelpers();
+    render();
+  }
+  function showLoginGate(prefill){
+    sessionWorker=null;
+    $("userBar").classList.add("hidden");
+    $("appMain").classList.add("hidden");
+    $("loginGate").classList.remove("hidden");
+    setSticky(false);
+    $("loginPersonnel").value=prefill||"";
+    $("loginFlash").textContent="";$("loginFlash").className="";
+    setTimeout(function(){var inp=$("loginPersonnel");if(inp)inp.focus()},50);
+  }
+  function tryLogin(){
+    var code=normCode($("loginPersonnel").value);
+    if(!code){loginFlash("کد پرسنلی را وارد کنید",false);return}
+    var w=findWorkerByPersonnel(code);
+    if(!w){loginFlash("چنین کاربری وجود ندارد",false);return}
+    saveSession(w);
+    applySessionWorker(w);
+    flash("خوش آمدید "+(w.fullName||""),true);
+  }
+  function switchUser(){
+    if(!confirm("تغییر کاربری؟ ردیف‌های کاربر قبلی در همین دستگاه می‌مانند و با ورود مجدد همان کد دیده می‌شوند."))return;
+    clearSession();
+    helpers=[];
+    showLoginGate("");
+  }
+  function div(a,b){return ~~(a/b)} function mod(a,b){return a-~~(a/b)*b}
+  function jalCal(jy){
+    var breaks=[-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+    var bl=breaks.length,gy=jy+621,leapJ=-14,jp=breaks[0],jm,jump,leap,n,i;
+    for(i=1;i<bl;i++){jm=breaks[i];jump=jm-jp;if(jy<jm)break;leapJ=leapJ+div(jump,33)*8+div(mod(jump,33),4);jp=jm}
+    n=jy-jp;leapJ=leapJ+div(n,33)*8+div(mod(n,33)+3,4);if(mod(jump,33)===4&&jump-n===4)leapJ+=1;
+    /* مهم: leapG نباید +leapJ داشته باشد وگرنه march خراب و ماه undefined می‌شود */
+    var leapG=div(gy,4)-div((div(gy,100)+1)*3,4)-150;var march=20+leapJ-leapG;
+    if(jump-n<6)n=n-jump+div(jump+4,33)*33;leap=mod(mod(n+1,33)-1,4);if(leap===-1)leap=4;
+    return{leap:leap,gy:gy,march:march};
+  }
+  function j2d(jy,jm,jd){var r=jalCal(jy);return g2d(r.gy,3,r.march)+(jm-1)*31-div(jm,7)*(jm-7)+jd-1}
+  function d2j(jdn){var gy=d2g(jdn).gy,jy=gy-621,r=jalCal(jy),jdn1f=g2d(gy,3,r.march),jd,jm,k;k=jdn-jdn1f;if(k>=0){if(k<=185){jm=1+div(k,31);jd=mod(k,31)+1;return{jy:jy,jm:jm,jd:jd}}k-=186}else{jy-=1;k+=179;if(r.leap===1)k+=1}jm=7+div(k,30);jd=mod(k,30)+1;return{jy:jy,jm:jm,jd:jd}}
+  function g2d(gy,gm,gd){var d=div((gy+div(gm-8,6)+100100)*1461,4)+div(153*mod(gm+9,12)+2,5)+gd-34840408;d=d-div(div(gy+100100+div(gm-8,6),100)*3,4)+752;return d}
+  function d2g(jdn){var j=4*jdn+139361631;j=j+div(div(4*jdn+183187720,146097)*3,4)*4-3908;var i=div(mod(j,1461),4)*5+308;var gd=div(mod(i,153),5)+1;var gm=mod(div(i,153),12)+1;var gy=div(j,1461)-100100+div(8-gm,6);return{gy:gy,gm:gm,gd:gd}}
+  function toGregorian(jy,jm,jd){return d2g(j2d(jy,jm,jd))}
+  function toJalaali(gy,gm,gd){return d2j(g2d(gy,gm,gd))}
+  function isLeap(jy){return jalCal(jy).leap===0}
+  function monthLength(jy,jm){if(jm<=6)return 31;if(jm<=11)return 30;return isLeap(jy)?30:29}
+  function pad2(n){return(n<10?"0":"")+n}
+  function clampMonth(m){m=Number(m)||1;if(m<1)m=1;if(m>12)m=12;return m|0}
+  function gregorianIso(jy,jm,jd){var g=toGregorian(jy,clampMonth(jm),jd);return g.gy+"-"+pad2(g.gm)+"-"+pad2(g.gd)}
+  function formatJalali(jy,jm,jd){return jy+"/"+pad2(clampMonth(jm))+"/"+pad2(jd)}
+  function todayJalali(){var n=new Date();return toJalaali(n.getFullYear(),n.getMonth()+1,n.getDate())}
+  function uuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0,v=c==="x"?r:(r&0x3|0x8);return v.toString(16)})}
+  function focusQty(){
+    var q=$("qty");if(!q)return;
+    try{q.focus();q.select()}catch(e){}
+  }
+  function openHelp(){var m=$("helpModal");if(m)m.classList.add("open")}
+  function closeHelp(){var m=$("helpModal");if(m)m.classList.remove("open")}
+  function closeAlert(){var m=$("alertModal");if(m)m.classList.remove("open")}
+  function flash(text,ok,title){
+    var m=$("alertModal");if(!m)return;
+    var icon=$("alertIcon");var ttl=$("alertTitle");var body=$("alertText");
+    var good=ok!==false;
+    if(icon){icon.className="alert-icon "+(good?"ok":"err");icon.textContent=good?"✓":"!";}
+    if(ttl)ttl.textContent=title||(good?"انجام شد":"خطا");
+    if(body)body.textContent=String(text||"");
+    m.classList.add("open");
+  }
+  function loadQueue(){
+    try{
+      var raw=localStorage.getItem(STORAGE_KEY);
+      if(!raw){
+        var legacy=localStorage.getItem("mit.welding.offlineHtmlKit.queue.v3");
+        if(legacy){localStorage.setItem(STORAGE_KEY,legacy);raw=legacy}
+      }
+      var arr=raw?JSON.parse(raw):[];
+      return Array.isArray(arr)?arr:[];
+    }catch(e){return[]}
+  }
+  function saveQueue(items){localStorage.setItem(STORAGE_KEY,JSON.stringify(items.slice(0,500)))}
+  function workerRowNo(w){
+    if(!w||!w.id)return 0;
+    for(var i=0;i<workers.length;i++){if(workers[i].id===w.id)return i+1}
+    return 0;
+  }
+  function workerLabel(w){
+    var p=w.personnelNumber||w.code||"";
+    var n=workerRowNo(w);
+    var base=(w.fullName||"")+(p?" — "+p:"");
+    return n>0?(n+". "+base):base;
+  }
+  function findWorker(q){
+    var s=(q||"").trim().toLowerCase().replace(/^\d+\.\s*/,"");if(!s)return null;var i,w;
+    for(i=0;i<workers.length;i++){w=workers[i];if((w.fullName||"").toLowerCase()===s||(w.personnelNumber||"").toLowerCase()===s||(w.code||"").toLowerCase()===s||workerLabel(w).toLowerCase()===s||workerLabel(w).toLowerCase().replace(/^\d+\.\s*/,"")===s)return w}
+    for(i=0;i<workers.length;i++){w=workers[i];if((w.fullName||"").toLowerCase().indexOf(s)>=0||(w.personnelNumber||"").toLowerCase().indexOf(s)>=0||(w.code||"").toLowerCase().indexOf(s)>=0)return w}
+    return null;
+  }
+  function normalizeProdType(v){var t=String(v||"C").trim().toUpperCase();return t==="NC"?"NC":"C"}
+  function batchLabel(b){
+    var t=normalizeProdType(b.productionType);
+    return (b.batchNo||"")+(b.description?" — "+b.description:"")+" ["+t+"]"+(b.tentNo!=null?" | چادر "+b.tentNo:"");
+  }
+  function findBatch(q){
+    var s=(q||"").trim().toLowerCase();if(!s)return null;var i,b,no;
+    // جدا کردن شماره از برچسب کامل: CODE — desc [NC]
+    no=s.split("—")[0].split("[")[0].trim();
+    for(i=0;i<batches.length;i++){b=batches[i];if((b.batchNo||"").toLowerCase()===no||(b.batchNo||"").toLowerCase()===s)return b}
+    for(i=0;i<batches.length;i++){
+      b=batches[i];
+      if((b.batchNo||"").toLowerCase().indexOf(no)>=0||(b.description||"").toLowerCase().indexOf(s)>=0||batchLabel(b).toLowerCase().indexOf(s)>=0)return b;
+    }
+    return null;
+  }
+  function filterBatches(q,limit){
+    var s=(q||"").trim().toLowerCase();var out=[],i,b;
+    if(!s){
+      for(i=0;i<batches.length&&out.length<(limit||40);i++)out.push(batches[i]);
+      return out;
+    }
+    for(i=0;i<batches.length&&out.length<(limit||40);i++){
+      b=batches[i];
+      if((b.batchNo||"").toLowerCase().indexOf(s)>=0||(b.description||"").toLowerCase().indexOf(s)>=0||normalizeProdType(b.productionType).toLowerCase()===s)out.push(b);
+    }
+    return out;
+  }
+  function filterWorkers(q,limit,excludeId){
+    var s=(q||"").trim().toLowerCase();var out=[],i,w,label;
+    for(i=0;i<workers.length&&out.length<(limit||40);i++){
+      w=workers[i];
+      if(excludeId&&w.id===excludeId)continue;
+      label=workerLabel(w).toLowerCase();
+      if(!s||label.indexOf(s)>=0||(w.fullName||"").toLowerCase().indexOf(s)>=0||(w.personnelNumber||"").toLowerCase().indexOf(s)>=0||(w.code||"").toLowerCase().indexOf(s)>=0)out.push(w);
+    }
+    return out;
+  }
+  function fillDatalists(){
+    var wl=$("workerList");if(!wl)return;wl.innerHTML="";
+    var exclude=sessionWorker?sessionWorker.id:null;
+    workers.forEach(function(w){
+      if(exclude&&w.id===exclude)return;
+      var o=document.createElement("option");o.value=workerLabel(w);wl.appendChild(o);
+    });
+  }
+  var batchSuggestHi=-1;
+  function batchSuggestItems(){
+    var box=$("batchSuggest");if(!box)return [];
+    return Array.prototype.slice.call(box.querySelectorAll(".suggest-item"));
+  }
+  function paintBatchSuggestHi(){
+    batchSuggestItems().forEach(function(btn,i){
+      if(i===batchSuggestHi)btn.classList.add("active");else btn.classList.remove("active");
+    });
+  }
+  function pickBatchSuggestAt(idx){
+    var items=batchSuggestItems();
+    if(idx<0||idx>=items.length)return false;
+    items[idx].click();
+    return true;
+  }
+  function renderBatchSuggest(){
+    var box=$("batchSuggest");if(!box)return;
+    batchSuggestHi=-1;
+    var hits=filterBatches($("batchQ").value,40);
+    if(!hits.length){box.innerHTML='<div class="hint" style="padding:8px">موردی پیدا نشد</div>';box.style.display="block";return}
+    box.innerHTML="";
+    hits.forEach(function(b,i){
+      var btn=document.createElement("button");btn.type="button";btn.className="suggest-item";
+      btn.textContent=batchLabel(b);
+      btn.setAttribute("data-bi",String(i));
+      btn.addEventListener("mousedown",function(e){e.preventDefault()});
+      btn.addEventListener("click",function(){
+        $("batchQ").value=b.batchNo;
+        box.style.display="none";
+        batchSuggestHi=-1;
+        syncBatch();
+        focusQty();
+      });
+      box.appendChild(btn);
+    });
+    box.style.display="block";
+    if(hits.length){batchSuggestHi=0;paintBatchSuggestHi()}
+  }
+  function mainWorker(){return sessionWorker||findWorker($("workerQ").value)}
+  function syncWorker(){
+    var w=mainWorker();
+    if(sessionWorker){
+      $("workerQ").value=workerLabel(sessionWorker);
+      $("workerHint").textContent="قفل: "+workerLabel(sessionWorker);
+      helpers=helpers.filter(function(h){return h.workerId!==sessionWorker.id});
+      renderHelpers();
+      return sessionWorker;
+    }
+    $("workerHint").textContent=w?("انتخاب: "+workerLabel(w)):"انتخاب نشده";
+    helpers=helpers.filter(function(h){return!w||h.workerId!==w.id});
+    renderHelpers();
+    return w;
+  }
+  function currentPersonnelCode(){
+    if(!sessionWorker)return "";
+    return normCode(sessionWorker.personnelNumber||sessionWorker.code);
+  }
+  function queueForCurrentUser(){
+    var code=currentPersonnelCode();
+    var all=loadQueue();
+    if(!code)return [];
+    return all.filter(function(row){
+      return normCode(row.personnelNumber)===code || (row.workerId&&sessionWorker&&row.workerId===sessionWorker.id);
+    });
+  }
+  function syncBatch(){
+    var raw=$("batchQ").value;var b=findBatch(raw);
+    if(ui.showProductionType!==false){
+      $("prodType").value=b?normalizeProdType(b.productionType):"C";
+    }
+    $("batchHint").textContent=b?("انتخاب: "+b.batchNo+" ["+normalizeProdType(b.productionType)+"]"+(b.description?" — "+b.description:"")):"انتخاب نشده";
+    return b;
+  }
+
+  function setSelectedDate(jy,jm,jd){
+    jm=clampMonth(jm);jd=Math.max(1,Number(jd)||1);
+    selJy=jy;selJm=jm;selJd=jd;calJy=jy;calJm=jm;
+    $("reportDateIso").value=gregorianIso(jy,jm,jd);
+    $("dateOpenBtn").textContent=formatJalali(jy,jm,jd);
+    renderCalendar();
+  }
+  function openModal(){$("dateModal").classList.add("open");calJy=selJy;calJm=clampMonth(selJm);renderCalendar()}
+  function closeModal(){$("dateModal").classList.remove("open")}
+  function renderCalendar(){
+    calJm=clampMonth(calJm);
+    $("calTitle").textContent=(MONTHS[calJm-1]||"")+" "+calJy;
+    var grid=$("calGrid");grid.innerHTML="";
+    ["ش","ی","د","س","چ","پ","ج"].forEach(function(d){var s=document.createElement("div");s.className="dow";s.textContent=d;grid.appendChild(s)});
+    var firstG=toGregorian(calJy,calJm,1);var firstDate=new Date(firstG.gy,firstG.gm-1,firstG.gd);var startDow=(firstDate.getDay()+1)%7;
+    var len=monthLength(calJy,calJm);var i;
+    for(i=0;i<startDow;i++){var e=document.createElement("button");e.type="button";e.className="day muted";e.disabled=true;e.textContent="";grid.appendChild(e)}
+    for(i=1;i<=len;i++){(function(day){var b=document.createElement("button");b.type="button";b.className="day"+(calJy===selJy&&calJm===selJm&&day===selJd?" sel":"");b.textContent=String(day);b.addEventListener("click",function(){setSelectedDate(calJy,calJm,day)});grid.appendChild(b)})(i)}
+  }
+
+  function redistributeShares(){
+    var qty=parseInt($("qty").value,10)||1;if(qty<1)qty=1;
+    if(!helpers.length)return;
+    var n=helpers.length,base=Math.floor(qty/n),rem=qty-base*n;
+    helpers=helpers.map(function(h,i){return{workerId:h.workerId,quantity:Math.max(1,base+(i<rem?1:0)),label:h.label}});
+  }
+  function helperExcludeId(){return sessionWorker?sessionWorker.id:(mainWorker()?mainWorker().id:null)}
+  function pickHelperWorker(raw,idx){
+    var main=mainWorker();
+    var s=(raw||"").trim();
+    if(!s){helpers[idx]={workerId:"",quantity:helpers[idx].quantity,label:""};return null}
+    var w=findWorker(s);
+    if(!w){flash("همکار پیدا نشد",false);return null}
+    if(main&&w.id===main.id){flash("همکار نمی‌تواند همان نفری باشد که وارد شده",false);return null}
+    if(helpers.some(function(x,j){return j!==idx&&x.workerId&&x.workerId===w.id})){flash("این همکار تکراری است",false);return null}
+    helpers[idx]={workerId:w.id,quantity:helpers[idx].quantity,label:workerLabel(w)};
+    return w;
+  }
+  function renderHelperSuggest(idx,inp){
+    var box=document.getElementById("helperSuggest-"+idx);if(!box||!inp)return;
+    var exclude=helperExcludeId();
+    var hits=filterWorkers(inp.value,50,exclude);
+    if(!hits.length){box.innerHTML='<div class="hint" style="padding:8px">کارگری پیدا نشد</div>';box.style.display="block";return}
+    box.innerHTML="";
+    hits.forEach(function(w){
+      var btn=document.createElement("button");btn.type="button";btn.className="suggest-item";
+      var pn=w.personnelNumber||w.code||"";
+      btn.innerHTML='<span class="h-rowno">'+workerRowNo(w)+'</span> <span>'+escHtml(w.fullName||"")+(pn?" — "+escHtml(pn):"")+"</span>";
+      btn.addEventListener("mousedown",function(e){e.preventDefault()});
+      btn.addEventListener("click",function(){
+        var picked=pickHelperWorker(workerLabel(w),idx);
+        if(picked){inp.value=workerLabel(picked)}
+        else{inp.value=helpers[idx].label||""}
+        box.style.display="none";
+      });
+      box.appendChild(btn);
+    });
+    box.style.display="block";
+  }
+  function renderHelpers(){
+    var box=$("helperList");if(!box)return;box.innerHTML="";
+    $("helperHint").textContent=helpers.length? (helpers.length+" همکار — سهم‌ها جمعاً برابر تعداد کل می‌شوند"):"همکاری اضافه نشده — کلیک کنید و از لیست انتخاب کنید";
+    helpers.forEach(function(h,idx){
+      var row=document.createElement("div");row.className="helper-row";
+      row.innerHTML='<span class="helper-row-no" title="ردیف">'+(idx+1)+'</span>'+
+        '<div class="grow field" style="position:relative"><label>همکار #'+(idx+1)+'</label><div class="input-clear-wrap"><input data-hq="'+idx+'" value="'+escAttr(h.label||"")+'" placeholder="جستجو نام / کد — کلیک برای لیست" autocomplete="off"/><button type="button" class="btn-clear" data-hclr="'+idx+'" title="پاک کردن نفر" aria-label="پاک کردن">×</button></div><div id="helperSuggest-'+idx+'" class="suggest" style="display:none"></div></div>'+
+        '<div class="field" style="width:110px"><label>سهم تعداد</label><input type="number" min="1" data-hqty="'+idx+'" value="'+h.quantity+'"/></div>'+
+        '<button type="button" class="btn-danger btn-sm" data-hdel="'+idx+'">حذف ردیف</button>';
+      box.appendChild(row);
+    });
+    box.querySelectorAll("[data-hq]").forEach(function(inp){
+      var i=parseInt(inp.getAttribute("data-hq"),10);
+      inp.addEventListener("focus",function(){renderHelperSuggest(i,inp)});
+      inp.addEventListener("input",function(){renderHelperSuggest(i,inp)});
+      inp.addEventListener("change",function(){
+        var raw=(inp.value||"").trim();
+        if(!raw){helpers[i]={workerId:"",quantity:helpers[i].quantity,label:""};return}
+        var picked=pickHelperWorker(raw,i);
+        if(picked){inp.value=workerLabel(picked)}
+        else{inp.value=helpers[i].label||""}
+      });
+      inp.addEventListener("blur",function(){
+        setTimeout(function(){
+          var sug=document.getElementById("helperSuggest-"+i);
+          if(sug)sug.style.display="none";
+        },180);
+      });
+    });
+    box.querySelectorAll("[data-hclr]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var i=parseInt(btn.getAttribute("data-hclr"),10);
+        helpers[i]={workerId:"",quantity:helpers[i].quantity,label:""};
+        renderHelpers();
+      });
+    });
+    box.querySelectorAll("[data-hqty]").forEach(function(inp){
+      inp.addEventListener("change",function(){
+        var i=parseInt(inp.getAttribute("data-hqty"),10);var q=parseInt(inp.value,10)||1;
+        helpers[i].quantity=Math.max(1,q);
+        var sum=helpers.reduce(function(s,h){return s+h.quantity},0);
+        $("qty").value=String(sum);
+      });
+    });
+    box.querySelectorAll("[data-hdel]").forEach(function(btn){
+      btn.addEventListener("click",function(){helpers.splice(parseInt(btn.getAttribute("data-hdel"),10),1);redistributeShares();renderHelpers()});
+    });
+  }
+  function escAttr(s){return String(s||"").replace(/"/g,"&quot;")}
+  function addHelper(){
+    if(helpers.length>=MAX_HELPERS){flash("حداکثر "+MAX_HELPERS+" همکار",false);return}
+    helpers.push({workerId:"",quantity:1,label:""});
+    redistributeShares();
+    renderHelpers();
+  }
+
+  function escHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+  function badge(text,cls){return '<span class="qbadge '+(cls||"")+'">'+text+'</span>'}
+  function setSticky(on){
+    var el=$("stickyCta");
+    if(!el)return;
+    if(on)el.classList.add("on");else el.classList.remove("on");
+  }
+  function updateMeChip(){
+    var chip=$("meChip");if(!chip)return;
+    if(!sessionWorker){chip.classList.add("hidden");return}
+    chip.classList.remove("hidden");
+    var n=workerRowNo(sessionWorker);
+    var pn=sessionWorker.personnelNumber||sessionWorker.code||"";
+    if($("meRowNo"))$("meRowNo").textContent=n||"—";
+    if($("meName"))$("meName").textContent=sessionWorker.fullName||"—";
+    if($("meCode"))$("meCode").textContent=pn?("· "+pn):"";
+  }
+  function render(){
+    var items=queueForCurrentUser();$("pendingCount").textContent=String(items.length);
+    updateMeChip();
+    var box=$("queueList");if(!box)return;box.innerHTML="";
+    if(!items.length){
+      box.innerHTML='<div class="queue-empty">هنوز قطعه‌ای ثبت نکرده‌اید<br/><span class="hint">قطعه را انتخاب کنید و «افزودن» را بزنید</span></div>';
+      return;
+    }
+    var list=document.createElement("div");
+    list.className="piece-list";
+    items.forEach(function(row,idx){
+      var helperNames=row.helperNames||[];
+      var coWorkers=row.coWorkers||[];
+      var helperCount=Math.max(helperNames.length,coWorkers.length,Math.max(0,(row.coWorkerCount||1)-1));
+      var helpersHtml="";
+      if(helperCount>0){
+        var rowsHtml="";
+        if(coWorkers.length){
+          coWorkers.forEach(function(c,i){
+            var hw=workers.find(function(x){return x.id===c.workerId});
+            var nm=(hw&&hw.fullName)||(helperNames[i])||"—";
+            var hpn=(hw&&(hw.personnelNumber||hw.code))||"";
+            var hn=hw?workerRowNo(hw):0;
+            rowsHtml+='<div class="h-row"><div style="display:flex;gap:6px;align-items:center">'
+              +(hn?'<span class="h-rowno">'+hn+"</span>":"")
+              +"<div>"+escHtml(nm)+(hpn?' <span class="hint">'+escHtml(hpn)+"</span>":"")+"</div></div><strong>"+(c.quantity||"—")+"</strong></div>";
+          });
+        }else{
+          helperNames.forEach(function(nm){
+            var hw=workers.find(function(x){return (x.fullName||"").trim()===String(nm||"").trim()});
+            var hpn=(hw&&(hw.personnelNumber||hw.code))||"";
+            var hn=hw?workerRowNo(hw):0;
+            rowsHtml+='<div class="h-row"><div style="display:flex;gap:6px;align-items:center">'
+              +(hn?'<span class="h-rowno">'+hn+"</span>":"")
+              +"<div>"+escHtml(nm)+(hpn?' <span class="hint">'+escHtml(hpn)+"</span>":"")+"</div></div><strong>—</strong></div>";
+          });
+        }
+        helpersHtml='<div class="helpers-box"><div class="ht">همکاران ('+helperCount+")</div>"+rowsHtml+"</div>";
+      }
+      var meta=[];
+      if(row.productionType)meta.push(row.productionType);
+      if(row.reportDateJalali||row.reportDate)meta.push(row.reportDateJalali||row.reportDate);
+      if(row.qualityNote)meta.push(row.qualityNote);
+      if(helperCount)meta.push(helperCount+" همکار");
+      var card=document.createElement("div");
+      card.className="piece-card";
+      card.innerHTML='<span class="q-rowno">'+(idx+1)+"</span>"
+        +'<div><div class="batch">'+escHtml(row.realBatchNo||"—")+"</div>"
+        +'<div class="meta-line"><span>'+meta.map(escHtml).join(" · ")+"</span></div>"
+        +helpersHtml+"</div>"
+        +'<div class="piece-actions"><div class="qty-pill">'+(row.quantity||0)+"<small>تعداد</small></div>"
+        +'<button type="button" class="btn-danger btn-sm" data-del="'+row.clientId+'">حذف</button></div>';
+      list.appendChild(card);
+    });
+    box.appendChild(list);
+    box.querySelectorAll("[data-del]").forEach(function(btn){
+      btn.addEventListener("click",function(ev){
+        ev.stopPropagation();
+        saveQueue(loadQueue().filter(function(x){return x.clientId!==btn.getAttribute("data-del")}));
+        render();
+      });
+    });
+  }
+  function clearForm(){
+    if(sessionWorker){
+      $("workerQ").value=workerLabel(sessionWorker);
+      $("workerHint").textContent="قفل: "+workerLabel(sessionWorker);
+    }else{
+      $("workerQ").value="";
+      $("workerHint").textContent="انتخاب نشده";
+    }
+    $("batchQ").value="";$("batchHint").textContent="انتخاب نشده";if($("prodType"))$("prodType").value="C";$("helperList").innerHTML="";helpers=[];$("qty").value="1";$("helperHint").textContent="همکاری اضافه نشده";renderHelpers();
+  }
+  function addRow(){
+    var w=syncWorker();var b=syncBatch();var dateIso=$("reportDateIso").value;
+    if(!sessionWorker){showLoginGate("");loginFlash("ابتدا با کد پرسنلی وارد شوید",false);return}
+    if(!dateIso||!selJy){flash("تاریخ را انتخاب کنید",false);return}
+    if(!w){flash("اپراتور مشخص نیست — دوباره وارد شوید",false);return}
+    if(!b){flash("شماره ساخت را انتخاب کنید",false);return}
+    var primaryQty=parseInt($("qty").value,10)||0;if(primaryQty<1){flash("تعداد نامعتبر",false);return}
+    for(var i=0;i<helpers.length;i++){
+      if(!helpers[i].workerId){flash("همکار ردیف "+(i+1)+" ناقص است",false);return}
+      if(helpers[i].workerId===w.id){flash("همکار نمی‌تواند کارگر اصلی باشد",false);return}
+    }
+    var coWorkers=[];
+    if(helpers.length){
+      var sum=helpers.reduce(function(s,h){return s+(Number(h.quantity)||0)},0);
+      if(sum!==primaryQty){
+        var n=helpers.length,base=Math.floor(primaryQty/n),rem=primaryQty-base*n;
+        helpers=helpers.map(function(h,i){return{workerId:h.workerId,quantity:Math.max(1,base+(i<rem?1:0)),label:h.label}});
+        primaryQty=helpers.reduce(function(s,h){return s+h.quantity},0);
+        $("qty").value=String(primaryQty);renderHelpers();
+      }
+      coWorkers=helpers.map(function(h){return{workerId:h.workerId,quantity:h.quantity}});
+    }
+    var shiftVal=ui.showShift?($("shift").value||null):null;
+    var qualityVal="خوب";
+    if(ui.showQuality){qualityVal=$("quality").value||"خوب";}
+    else if(ui.showDailyLeave&&$("dailyLeave")&&$("dailyLeave").checked){qualityVal="مرخصی روزانه";}
+    var prodType=normalizeProdType(b.productionType);
+    if(ui.showProductionType!==false)$("prodType").value=prodType;
+    var item={clientId:uuid(),reportDate:dateIso,reportDateJalali:formatJalali(selJy,selJm,selJd),workerId:w.id,workerName:w.fullName,personnelNumber:w.personnelNumber||w.code||"",realBatchNo:b.batchNo,displayBatchNo:b.batchNo,quantity:primaryQty,shift:shiftVal,qualityNote:qualityVal,coWorkerCount:1+coWorkers.length,productionType:prodType,coWorkers:coWorkers,helperNames:helpers.map(function(h){return(h.label||"").split(" — ")[0]}),createdAtUtc:new Date().toISOString()};
+    var all=loadQueue();all.unshift(item);saveQueue(all);clearForm();render();flash("قطعه «"+(b.batchNo||"")+"» با تعداد "+primaryQty+" ثبت شد.",true,"ثبت موفق");
+  }
+  function safeFilePart(v){
+    return String(v||"").trim().replace(/[\\/:*?"<>|\s]+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"")||"x";
+  }
+  function backupStampNow(){
+    var n=new Date();
+    var j=toJalaali(n.getFullYear(),n.getMonth()+1,n.getDate());
+    return formatJalali(j.jy,j.jm,j.jd).replace(/\//g,"-")+"_"+pad2(n.getHours())+"-"+pad2(n.getMinutes());
+  }
+  function downloadBlob(blob,fileName){
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;a.download=fileName;
+    a.rel="noopener";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},2500);
+  }
+  function buildExportPackage(){
+    var items=queueForCurrentUser();
+    if(!items.length){flash("ردیفی برای این کاربر نیست",false);return null}
+    if(!sessionWorker){showLoginGate("");loginFlash("ابتدا با کد پرسنلی وارد شوید",false);return null}
+    var areaKey=(CATALOG.areaKey||"").trim();
+    var safeArea=safeFilePart(areaKey||"shop");
+    var personnel=safeFilePart(currentPersonnelCode()||sessionWorker.code||"unknown");
+    var stamp=backupStampNow();
+    var fileName="shop-floor-"+safeArea+"-"+personnel+"-"+stamp+".json";
+    var pkg={
+      schema:"welding-offline-v1",
+      kitVersion:CATALOG.kitVersion||null,
+      exportedAtUtc:new Date().toISOString(),
+      exportedAtJalali:stamp,
+      exporterUserId:null,
+      exporterName:sessionWorker.fullName||"offline-html-kit",
+      exporterPersonnelCode:currentPersonnelCode()||null,
+      areaKey:areaKey||null,
+      entries:items.map(function(x){
+        var qty=Number(x.quantity)||0;
+        var cos=(x.coWorkers||[]).map(function(c){return{workerId:c.workerId,quantity:Math.max(1,Number(c.quantity)||1)}});
+        if(cos.length){
+          var sum=cos.reduce(function(s,c){return s+c.quantity},0);
+          if(sum!==qty){
+            var n=cos.length,base=Math.floor(qty/n),rem=qty-base*n;
+            cos=cos.map(function(c,i){return{workerId:c.workerId,quantity:Math.max(1,base+(i<rem?1:0))}});
+            qty=cos.reduce(function(s,c){return s+c.quantity},0);
+          }
+        }
+        return{
+          clientId:x.clientId,
+          reportDate:x.reportDate,
+          workerId:x.workerId,
+          realBatchNo:x.realBatchNo,
+          displayBatchNo:x.displayBatchNo||x.realBatchNo,
+          quantity:qty,
+          shift:x.shift||null,
+          qualityNote:x.qualityNote||"خوب",
+          coWorkerCount:1+cos.length,
+          productionType:normalizeProdType(x.productionType),
+          coWorkers:cos
+        };
+      })
+    };
+    var jsonText=JSON.stringify(pkg,null,2);
+    return{fileName:fileName,jsonText:jsonText,blob:new Blob([jsonText],{type:"application/json"})};
+  }
+  /** دکمه جدا: فقط ارسال متن JSON → شیت تلگرام/ایتا (بدون نیاز به https) */
+  function shareJsonText(){
+    var pack=buildExportPackage();if(!pack)return;
+    if(!navigator.share){
+      flash("این مرورگر Share ندارد — از «دانلود JSON» استفاده کنید",false);
+      return;
+    }
+    if(pack.jsonText.length>90000){
+      flash("حجم زیاد است — «دانلود JSON» را بزنید و از Downloads بفرستید",false);
+      return;
+    }
+    navigator.share({
+      title:"اشتراک‌گذاری "+pack.fileName,
+      text:pack.jsonText
+    }).then(function(){
+      flash("شیت باز شد — تلگرام / ایتا را انتخاب کنید (متن JSON)",true);
+    }).catch(function(err){
+      if(err&&err.name==="AbortError"){flash("لغو شد",true);return}
+      // کلیپبورد جایگزین
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(pack.jsonText).then(function(){
+          flash("Share نشد — متن JSON در کلیپبورد کپی شد؛ در تلگرام Paste کنید",true);
+        }).catch(function(){
+          flash("Share ناموفق بود — «دانلود JSON» را امتحان کنید",false);
+        });
+        return;
+      }
+      flash("Share ناموفق بود — «دانلود JSON» را امتحان کنید",false);
+    });
+  }
+  function kitApiBase(){
+    var b=String((CATALOG&&CATALOG.apiBase)||"").replace(/\/+$/,"");
+    if(b)return b;
+    if(location.protocol==="http:"||location.protocol==="https:")return location.origin;
+    return "";
+  }
+  function kitRenderBase(){
+    var b=String((CATALOG&&CATALOG.renderDropUrl)||"").replace(/\/+$/,"");
+    if(b)return b;
+    if((location.protocol==="http:"||location.protocol==="https:")&&/\.onrender\.com$/i.test(location.hostname))return location.origin;
+    return "";
+  }
+  function dropTargets(){
+    var list=[],lan=kitApiBase(),render=kitRenderBase(),seen={};
+    if(lan&&!seen[lan]){seen[lan]=1;list.push({kind:"lan",base:lan})}
+    if(render&&!seen[render]){seen[render]=1;list.push({kind:"render",base:render})}
+    return list;
+  }
+  function postDrop(target,kind,content,personnel,area){
+    return new Promise(function(resolve){
+      var url,headers={"Content-Type":"application/json","Accept":"application/json"};
+      if(target.kind==="render"){
+        url=target.base+"/offline-drop";
+        var key=String((CATALOG&&CATALOG.dropKey)||"").trim();
+        if(key)headers["X-Drop-Key"]=key;
+      }else{
+        url=target.base+"/api/welding-statistics/offline-drop"+(area?("?areaKey="+encodeURIComponent(area)):"");
+        if(area)headers["X-Shop-Floor-Area"]=area;
+      }
+      fetch(url,{
+        method:"POST",
+        headers:headers,
+        credentials:"omit",
+        body:JSON.stringify({personnelCode:personnel,kind:kind,content:content,areaKey:area||null})
+      }).then(function(r){
+        return r.text().then(function(t){
+          var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+          resolve({ok:r.ok,kind:target.kind,reason:r.ok?"ok":((j&&j.message)||("http"+r.status)),fileName:j&&j.fileName,folder:j&&j.folder});
+        });
+      }).catch(function(){resolve({ok:false,kind:target.kind,reason:"net"})});
+    });
+  }
+  /** آپلود به سرور داخلی و/یا سایت Render — پوشه تاریخ امروز؛ فایل همان روز بازنویسی می‌شود */
+  function uploadOfflineDrop(kind,content){
+    return new Promise(function(resolve){
+      if(!sessionWorker){resolve([{ok:false,reason:"login"}]);return}
+      var personnel=currentPersonnelCode();
+      if(!personnel){resolve([{ok:false,reason:"login"}]);return}
+      var targets=dropTargets();
+      if(!targets.length){resolve([{ok:false,reason:"offline"}]);return}
+      var area=String((CATALOG&&CATALOG.areaKey)||"").trim();
+      Promise.all(targets.map(function(t){return postDrop(t,kind,content,personnel,area)})).then(resolve);
+    });
+  }
+  function flashAfterDrop(localMsg,drops,title){
+    var list=drops||[];
+    var ok=list.filter(function(d){return d&&d.ok});
+    if(ok.length){
+      var names=ok.map(function(d){return (d.kind==="render"?"سایت":"سرور")+(d.fileName?": "+d.fileName:"")}).join(" · ");
+      flash(localMsg+" — ذخیره شد ("+names+")",true,title);
+      return;
+    }
+    if(list[0]&&list[0].reason==="login"){
+      flash(localMsg+" — برای ذخیره ابتدا با کد پرسنلی وارد شوید",true,title);
+      return;
+    }
+    var why=list[0]&&list[0].reason;
+    flash(localMsg+" — ذخیره روی سرور/سایت نشد"+(why&&why!=="net"&&why!=="offline"?": "+why:" (شبکه را چک کنید)"),true,title);
+  }
+  /** دکمه جدا: فقط دانلود فایل JSON داخل همین صفحه */
+  function downloadJsonOnly(){
+    var pack=buildExportPackage();if(!pack)return;
+    downloadBlob(pack.blob,pack.fileName);
+    uploadOfflineDrop("json",pack.jsonText).then(function(drops){
+      flashAfterDrop("دانلود شد: "+pack.fileName,drops,"دانلود JSON");
+    });
+  }
+  /** ارسال JSON جاری به سرور داخلی و سایت Render بدون دانلود اجباری */
+  function uploadJsonToSite(){
+    var pack=buildExportPackage();if(!pack)return;
+    uploadOfflineDrop("json",pack.jsonText).then(function(drops){
+      flashAfterDrop("ارسال شد: "+pack.fileName,drops,"ارسال به سایت");
+    });
+  }
+
+  function htmlKitFileName(){
+    var area=String((CATALOG&&CATALOG.areaKey)||"shop").replace(/[^\w-]+/g,"-");
+    var ver=(CATALOG&&CATALOG.kitVersion)!=null?CATALOG.kitVersion:25;
+    var day=new Date().toISOString().slice(0,10);
+    return "shop-floor-offline-"+area+"-v"+ver+"-"+day+".html";
+  }
+  function snapshotHtmlBlob(){
+    return new Blob(["<!DOCTYPE html>\n"+document.documentElement.outerHTML],{type:"text/html;charset=utf-8"});
+  }
+  /** دانلود کل HTML تا بدون اینترنت از فایل محلی کار کند */
+  function downloadThisHtml(){
+    var name=htmlKitFileName();
+    function save(blob){
+      downloadBlob(blob,name);
+      if(!blob.text){
+        flashAfterDrop("فایل ذخیره شد: "+name,[{ok:false,reason:"offline"}],"دانلود HTML");
+        return;
+      }
+      blob.text().then(function(text){
+        return uploadOfflineDrop("html",text);
+      }).then(function(drops){
+        flashAfterDrop("فایل ذخیره شد: "+name,drops,"دانلود HTML");
+      }).catch(function(){
+        flashAfterDrop("فایل ذخیره شد: "+name,[{ok:false,reason:"net"}],"دانلود HTML");
+      });
+    }
+    if(location.protocol==="http:"||location.protocol==="https:"){
+      fetch(location.href,{cache:"no-store",credentials:"same-origin"}).then(function(r){
+        if(!r.ok)throw new Error("http");
+        return r.blob();
+      }).then(save).catch(function(){save(snapshotHtmlBlob())});
+      return;
+    }
+    save(snapshotHtmlBlob());
+  }
+
+  var deferredInstall=null;
+  function isStandaloneApp(){
+    return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;
+  }
+  function makePwaIcon(size){
+    var c=document.createElement("canvas");
+    c.width=c.height=size;
+    var g=c.getContext("2d");
+    if(!g)return "";
+    g.fillStyle="#0b3d2e";
+    g.fillRect(0,0,size,size);
+    g.fillStyle="#1a7f37";
+    g.beginPath();
+    g.arc(size/2,size/2,size*0.38,0,Math.PI*2);
+    g.fill();
+    g.fillStyle="#ffffff";
+    g.font="bold "+Math.round(size*0.28)+"px sans-serif";
+    g.textAlign="center";
+    g.textBaseline="middle";
+    g.fillText("IT",size/2,size/2+size*0.02);
+    return c.toDataURL("image/png");
+  }
+  function setupPwa(){
+    var secure=!!window.isSecureContext&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1");
+    var icon192=makePwaIcon(192);
+    var icon512=makePwaIcon(512);
+    var apple=$("appleIcon");
+    if(apple&&icon192)apple.href=icon192;
+    if(!secure)return;
+    var start=location.href.split("#")[0];
+    var scope=start.replace(/[^/]*$/,"");
+    var manifest={
+      name:"ثبت تولید آفلاین",
+      short_name:"تولید آفلاین",
+      description:"ثبت تولید کارگاه بدون اینترنت",
+      lang:"fa",
+      dir:"rtl",
+      start_url:start,
+      scope:scope,
+      display:"standalone",
+      background_color:"#eef3ef",
+      theme_color:"#0b3d2e",
+      icons:[
+        {src:icon192,sizes:"192x192",type:"image/png",purpose:"any"},
+        {src:icon512,sizes:"512x512",type:"image/png",purpose:"any maskable"}
+      ]
+    };
+    var manEl=$("pwaManifest");
+    if(manEl){
+      try{
+        manEl.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"}));
+      }catch(e){
+        manEl.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(manifest));
+      }
+    }
+    if("serviceWorker" in navigator){
+      var relSw=new URL("shop-floor-offline-sw.js",location.href).href;
+      var rootSw=location.origin+"/shop-floor-offline-sw.js";
+      navigator.serviceWorker.register(relSw,{scope:scope}).catch(function(){
+        return navigator.serviceWorker.register(rootSw);
+      }).catch(function(){});
+      if(window.caches){
+        caches.open("sf-offline-kit-v"+(CATALOG&&CATALOG.kitVersion!=null?CATALOG.kitVersion:25))
+          .then(function(c){return c.add(start)}).catch(function(){});
+      }
+    }
+    var btn=$("btnInstallPwa");
+    if(!btn||isStandaloneApp())return;
+    btn.classList.remove("hidden");
+    window.addEventListener("beforeinstallprompt",function(e){
+      e.preventDefault();
+      deferredInstall=e;
+      btn.classList.remove("hidden");
+    });
+    window.addEventListener("appinstalled",function(){
+      deferredInstall=null;
+      btn.classList.add("hidden");
+      flash("برنامه روی گوشی نصب شد — بدون اینترنت هم باز می‌شود.",true,"نصب");
+    });
+  }
+  function installPwa(){
+    if(isStandaloneApp()){
+      flash("برنامه از قبل روی گوشی نصب است.",true,"نصب");
+      return;
+    }
+    if(deferredInstall){
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(function(choice){
+        deferredInstall=null;
+        if(choice&&choice.outcome==="accepted")flash("نصب انجام شد.",true,"نصب");
+      }).catch(function(){});
+      return;
+    }
+    flash("از منوی مرورگر «نصب برنامه» یا «افزودن به صفحه اصلی» را بزنید.\nبرای کار آفلاین بدون نصب هم می‌توانید «دانلود HTML» کنید.",true,"نصب برنامه");
+  }
+
+  (function(){
+    var raw=CATALOG.generatedAt||"";
+    var nice=raw;
+    try{
+      if(raw){
+        var d=new Date(raw);
+        if(!isNaN(d.getTime())){
+          nice=d.getFullYear()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")
+            +" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+        }
+      }
+    }catch(e){}
+    $("genAt").textContent=nice||raw||"—";
+  })();
+  $("wCount").textContent=String(workers.length);
+  $("bCount").textContent=String(batches.length);
+  fillDatalists();
+  var t=todayJalali();setSelectedDate(t.jy,t.jm,t.jd);
+  $("dateOpenBtn").addEventListener("click",openModal);
+  $("dateClose").addEventListener("click",closeModal);
+  $("dateToday").addEventListener("click",function(){var x=todayJalali();setSelectedDate(x.jy,x.jm,x.jd)});
+  $("dateModal").addEventListener("click",function(e){if(e.target===$("dateModal"))closeModal()});
+  setupPwa();
+  $("btnDownloadHtml").addEventListener("click",downloadThisHtml);
+  $("btnInstallPwa").addEventListener("click",installPwa);
+  $("btnHelp").addEventListener("click",openHelp);
+  $("helpClose").addEventListener("click",closeHelp);
+  $("helpModal").addEventListener("click",function(e){if(e.target===$("helpModal"))closeHelp()});
+  $("alertClose").addEventListener("click",closeAlert);
+  $("alertModal").addEventListener("click",function(e){if(e.target===$("alertModal"))closeAlert()});
+  $("calPrev").addEventListener("click",function(){calJm-=1;if(calJm<1){calJm=12;calJy-=1}renderCalendar()});
+  $("calNext").addEventListener("click",function(){calJm+=1;if(calJm>12){calJm=1;calJy+=1}renderCalendar()});
+  $("batchQ").addEventListener("input",function(){renderBatchSuggest();syncBatch()});
+  $("batchQ").addEventListener("focus",function(){renderBatchSuggest()});
+  $("batchQ").addEventListener("change",syncBatch);
+  $("batchQ").addEventListener("keydown",function(e){
+    var box=$("batchSuggest");
+    var open=box&&box.style.display!=="none"&&box.innerHTML;
+    if(!open)return;
+    var items=batchSuggestItems();
+    if(!items.length)return;
+    if(e.key==="ArrowDown"){
+      e.preventDefault();
+      batchSuggestHi=(batchSuggestHi+1)%items.length;
+      paintBatchSuggestHi();
+      return;
+    }
+    if(e.key==="ArrowUp"){
+      e.preventDefault();
+      batchSuggestHi=(batchSuggestHi<=0?items.length:batchSuggestHi)-1;
+      paintBatchSuggestHi();
+      return;
+    }
+    if(e.key==="Enter"){
+      e.preventDefault();
+      var idx=batchSuggestHi>=0?batchSuggestHi:0;
+      if(pickBatchSuggestAt(idx))focusQty();
+      return;
+    }
+    if(e.key==="Escape"){
+      e.preventDefault();
+      box.style.display="none";
+      batchSuggestHi=-1;
+    }
+  });
+  $("batchQ").addEventListener("blur",function(){setTimeout(function(){var box=$("batchSuggest");if(box)box.style.display="none";syncBatch()},180)});
+  $("batchClear").addEventListener("click",function(){
+    $("batchQ").value="";
+    if($("prodType"))$("prodType").value="C";
+    var box=$("batchSuggest");if(box)box.style.display="none";
+    syncBatch();
+    $("batchQ").focus();
+  });
+  $("qty").addEventListener("change",function(){redistributeShares();renderHelpers()});
+  $("btnAddHelper").addEventListener("click",addHelper);
+  $("btnAdd").addEventListener("click",addRow);
+  $("btnClearForm").addEventListener("click",clearForm);
+  $("btnShareText").addEventListener("click",shareJsonText);
+  $("btnDownloadJson").addEventListener("click",downloadJsonOnly);
+  if($("btnUploadSite"))$("btnUploadSite").addEventListener("click",uploadJsonToSite);
+  $("btnClearAll").addEventListener("click",function(){
+    if(!sessionWorker){showLoginGate("");return}
+    if(!confirm("ردیف‌های همین کاربر حذف شود؟"))return;
+    var code=currentPersonnelCode();
+    var wid=sessionWorker.id;
+    saveQueue(loadQueue().filter(function(x){
+      return !(normCode(x.personnelNumber)===code || x.workerId===wid);
+    }));
+    render();
+  });
+  $("btnLogin").addEventListener("click",tryLogin);
+  $("loginPersonnel").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();tryLogin()}});
+  $("btnSwitchUser").addEventListener("click",switchUser);
+  var existing=loadSession();
+  if(existing){applySessionWorker(existing)}
+  else{showLoginGate("");renderHelpers()}
+})();
+</script>
+</body>
+</html>
