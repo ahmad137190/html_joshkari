@@ -126,14 +126,74 @@ function listDays() {
     .reverse();
 }
 
+function metaPath(day) {
+  return path.join(DROP_DIR, day, ".meta.json");
+}
+
+function readDayMeta(day) {
+  try {
+    const raw = fs.readFileSync(metaPath(day), "utf8");
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeDayMeta(day, fileName, info) {
+  const folder = path.join(DROP_DIR, day);
+  fs.mkdirSync(folder, { recursive: true });
+  const meta = readDayMeta(day);
+  meta[fileName] = {
+    personnelCode: String((info && info.personnelCode) || ""),
+    fullName: String((info && info.fullName) || ""),
+  };
+  fs.writeFileSync(metaPath(day), JSON.stringify(meta), "utf8");
+}
+
+function personnelFromName(name) {
+  const m = String(name || "").match(/-([A-Za-z0-9]+)-\d{4}-\d{2}-\d{2}\.(json|html)$/i);
+  return m ? m[1] : "";
+}
+
+function nameFromJsonFile(full) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(full, "utf8"));
+    return String((parsed && (parsed.exporterName || parsed.fullName)) || "").trim();
+  } catch {
+    return "";
+  }
+}
+
+function siblingJsonName(day, name) {
+  const jsonName = String(name || "").replace(/\.html$/i, ".json");
+  const full = path.join(DROP_DIR, day, jsonName);
+  if (!fs.existsSync(full)) return "";
+  return nameFromJsonFile(full);
+}
+
 function listDrops() {
   const rows = [];
   for (const day of listDays()) {
     const folder = path.join(DROP_DIR, day);
+    const meta = readDayMeta(day);
     for (const name of fs.readdirSync(folder)) {
-      if (!/\.(json|html)$/i.test(name)) continue;
-      const st = fs.statSync(path.join(folder, name));
-      rows.push({ day, name, size: st.size, mtime: st.mtime.toISOString() });
+      if (!/\.(json|html)$/i.test(name) || name.startsWith(".")) continue;
+      const full = path.join(folder, name);
+      const st = fs.statSync(full);
+      const saved = meta[name] || {};
+      const personnelCode = String(saved.personnelCode || personnelFromName(name) || "");
+      let fullName = String(saved.fullName || "").trim();
+      if (!fullName && /\.json$/i.test(name)) fullName = nameFromJsonFile(full);
+      if (!fullName && /\.html$/i.test(name)) fullName = siblingJsonName(day, name);
+      rows.push({
+        day,
+        name,
+        size: st.size,
+        mtime: st.mtime.toISOString(),
+        personnelCode,
+        fullName,
+      });
     }
   }
   return rows;
@@ -144,14 +204,19 @@ function isDayName(day) {
 }
 
 function isDropName(name) {
-  return /\.(json|html)$/i.test(String(name || ""));
+  const base = String(name || "");
+  return !base.startsWith(".") && /\.(json|html)$/i.test(base);
 }
 
 function removeEmptyDay(day) {
   const folder = path.join(DROP_DIR, day);
   if (!fs.existsSync(folder)) return;
-  const left = fs.readdirSync(folder);
-  if (!left.length) fs.rmdirSync(folder);
+  const left = fs.readdirSync(folder).filter((name) => name !== ".meta.json");
+  if (!left.length) {
+    const meta = metaPath(day);
+    if (fs.existsSync(meta)) fs.unlinkSync(meta);
+    if (!fs.readdirSync(folder).length) fs.rmdirSync(folder);
+  }
 }
 
 /** حذف یک فایل JSON/HTML داخل پوشه تاریخ */
@@ -161,6 +226,15 @@ function deleteDropFile(day, name) {
   const paths = safeJoin(day, base);
   if (!paths || !fs.existsSync(paths.full) || !fs.statSync(paths.full).isFile()) return false;
   fs.unlinkSync(paths.full);
+  const meta = readDayMeta(day);
+  if (meta[base]) {
+    delete meta[base];
+    try {
+      fs.writeFileSync(metaPath(day), JSON.stringify(meta), "utf8");
+    } catch {
+      /* meta اختیاری است */
+    }
+  }
   removeEmptyDay(day);
   return true;
 }
@@ -353,6 +427,15 @@ async function handleDrop(req, res) {
   fs.mkdirSync(paths.folder, { recursive: true });
   const overwritten = fs.existsSync(paths.full);
   fs.writeFileSync(paths.full, content, "utf8");
+  let fullName = String((dto && dto.workerName) || "").trim();
+  if (!fullName && kind === "json") {
+    try {
+      fullName = String((JSON.parse(content) || {}).exporterName || "").trim();
+    } catch {
+      fullName = "";
+    }
+  }
+  writeDayMeta(day, fileName, { personnelCode: personnel, fullName });
   console.log(
     "offline-drop saved area=%s personnel=%s kind=%s file=%s overwrite=%s",
     area,
@@ -431,7 +514,7 @@ const server = http.createServer(async (req, res) => {
       if (!requireAdmin(req, res)) return;
       const day = String(url.searchParams.get("day") || "");
       const name = path.basename(String(url.searchParams.get("name") || ""));
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/\.(json|html)$/i.test(name)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !isDropName(name)) {
         send(res, 400, "مسیر نامعتبر است.");
         return;
       }
@@ -507,7 +590,7 @@ const server = http.createServer(async (req, res) => {
       }
       const files = fs
         .readdirSync(folder)
-        .filter((name) => /\.(json|html)$/i.test(name))
+        .filter((name) => isDropName(name))
         .map((name) => {
           const full = path.join(folder, name);
           const st = fs.statSync(full);

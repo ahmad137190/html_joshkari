@@ -117,15 +117,18 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
       head.appendChild(zip);
       wrap.appendChild(head);
       var table=document.createElement("table");
-      table.innerHTML="<thead><tr><th></th><th>فایل</th><th>حجم</th><th></th></tr></thead>";
+      table.innerHTML="<thead><tr><th></th><th>ردیف</th><th>نام</th><th>فایل</th><th>حجم</th><th></th></tr></thead>";
       var tb=document.createElement("tbody");
-      files.filter(function(f){return f.day===day}).forEach(function(f){
+      files.filter(function(f){return f.day===day}).forEach(function(f,idx){
         var tr=document.createElement("tr");
         var tdChk=document.createElement("td");
         var chk=document.createElement("input");
         chk.type="checkbox";chk.className="chk file-chk";
         chk.setAttribute("data-day",f.day);chk.setAttribute("data-name",f.name);
         tdChk.appendChild(chk);
+        var tdNo=document.createElement("td");tdNo.textContent=String(idx+1);
+        var tdPerson=document.createElement("td");
+        tdPerson.textContent=(f.fullName||"—")+(f.personnelCode?(" · "+f.personnelCode):"");
         var tdName=document.createElement("td");tdName.textContent=f.name;
         var tdSize=document.createElement("td");tdSize.textContent=String(f.size);
         var td=document.createElement("td");
@@ -133,7 +136,7 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
         btn.type="button";btn.className="btn-ghost";btn.textContent="دانلود";
         btn.onclick=function(){downloadUrl("/admin/api/file?day="+encodeURIComponent(f.day)+"&name="+encodeURIComponent(f.name),f.name)};
         td.appendChild(btn);
-        tr.appendChild(tdChk);tr.appendChild(tdName);tr.appendChild(tdSize);tr.appendChild(td);tb.appendChild(tr);
+        tr.appendChild(tdChk);tr.appendChild(tdNo);tr.appendChild(tdPerson);tr.appendChild(tdName);tr.appendChild(tdSize);tr.appendChild(td);tb.appendChild(tr);
       });
       table.appendChild(tb);wrap.appendChild(table);box.appendChild(wrap);
     });
