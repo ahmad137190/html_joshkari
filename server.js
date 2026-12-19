@@ -2,7 +2,7 @@
 
 /**
  * سرور جدا برای کیت HTML کارگاه: آپلود کارگر در uploads/{تاریخ}
- * و صفحه ادمین با یوزر admin برای دیدن/دانلود فایل و ZIP هر روز.
+ * و صفحه ادمین با یوزر admin برای دیدن/دانلود/حذف فایل و ZIP هر روز.
  * به سرور اصلی شرکت وصل نمی‌شود.
  */
 const http = require("http");
@@ -137,6 +137,60 @@ function listDrops() {
     }
   }
   return rows;
+}
+
+function isDayName(day) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(day || ""));
+}
+
+function isDropName(name) {
+  return /\.(json|html)$/i.test(String(name || ""));
+}
+
+function removeEmptyDay(day) {
+  const folder = path.join(DROP_DIR, day);
+  if (!fs.existsSync(folder)) return;
+  const left = fs.readdirSync(folder);
+  if (!left.length) fs.rmdirSync(folder);
+}
+
+/** حذف یک فایل JSON/HTML داخل پوشه تاریخ */
+function deleteDropFile(day, name) {
+  const base = path.basename(String(name || ""));
+  if (!isDayName(day) || !isDropName(base)) return false;
+  const paths = safeJoin(day, base);
+  if (!paths || !fs.existsSync(paths.full) || !fs.statSync(paths.full).isFile()) return false;
+  fs.unlinkSync(paths.full);
+  removeEmptyDay(day);
+  return true;
+}
+
+function deleteDayDrops(day) {
+  if (!isDayName(day)) return 0;
+  const folder = path.join(DROP_DIR, day);
+  if (!fs.existsSync(folder)) return 0;
+  let n = 0;
+  for (const name of fs.readdirSync(folder)) {
+    if (deleteDropFile(day, name)) n += 1;
+  }
+  removeEmptyDay(day);
+  return n;
+}
+
+/** حذف فایل‌های تاریخ‌های قبل از روز داده‌شده */
+function deleteDropsBefore(day) {
+  if (!isDayName(day)) return { deleted: 0, days: [] };
+  const days = listDays().filter((d) => d < day);
+  let deleted = 0;
+  for (const d of days) deleted += deleteDayDrops(d);
+  return { deleted, days };
+}
+
+function deleteAllDrops() {
+  const days = listDays();
+  let deleted = 0;
+  for (const d of days) deleted += deleteDayDrops(d);
+  return { deleted, days };
 }
 
 function crc32(buf) {
@@ -393,6 +447,50 @@ const server = http.createServer(async (req, res) => {
         name,
         name.toLowerCase().endsWith(".json") ? "application/json; charset=utf-8" : "text/html; charset=utf-8"
       );
+      return;
+    }
+    if (req.method === "POST" && url.pathname === "/admin/api/delete") {
+      if (!requireAdmin(req, res)) return;
+      let dto;
+      try {
+        dto = JSON.parse(await readBody(req, 200_000));
+      } catch {
+        sendJson(res, 400, { message: "بدنه حذف نامعتبر است." });
+        return;
+      }
+      const mode = String((dto && dto.mode) || "").trim();
+      if (mode === "selected") {
+        const items = Array.isArray(dto && dto.items) ? dto.items : [];
+        if (!items.length) {
+          sendJson(res, 400, { message: "حداقل یک فایل را انتخاب کنید." });
+          return;
+        }
+        let deleted = 0;
+        for (const item of items) {
+          if (deleteDropFile(String((item && item.day) || ""), String((item && item.name) || ""))) deleted += 1;
+        }
+        console.log("admin delete selected count=%s", deleted);
+        sendJson(res, 200, { ok: true, deleted, days: listDays(), files: listDrops() });
+        return;
+      }
+      if (mode === "all") {
+        const result = deleteAllDrops();
+        console.log("admin delete all count=%s days=%s", result.deleted, result.days.length);
+        sendJson(res, 200, { ok: true, deleted: result.deleted, days: listDays(), files: listDrops() });
+        return;
+      }
+      if (mode === "before") {
+        const day = String((dto && dto.day) || "");
+        if (!isDayName(day)) {
+          sendJson(res, 400, { message: "تاریخ نامعتبر است." });
+          return;
+        }
+        const result = deleteDropsBefore(day);
+        console.log("admin delete before day=%s count=%s folders=%s", day, result.deleted, result.days.length);
+        sendJson(res, 200, { ok: true, deleted: result.deleted, days: listDays(), files: listDrops() });
+        return;
+      }
+      sendJson(res, 400, { message: "نوع حذف نامعتبر است." });
       return;
     }
     if (req.method === "GET" && url.pathname === "/admin/api/zip") {

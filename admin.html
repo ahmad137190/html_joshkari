@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>ادمین فایل‌های کارگاه</title>
 <style>
-:root{--bg:#f4f7f5;--card:#fff;--text:#163028;--muted:#5b6f66;--line:#d5e0da;--accent:#0b3d2e;--btn:#1a7f37}
-@media (prefers-color-scheme:dark){:root{--bg:#101614;--card:#1a2420;--text:#e8f0ec;--muted:#9bb0a6;--line:#2c3c36;--accent:#8fd4b0;--btn:#2ea44f}}
+:root{--bg:#f4f7f5;--card:#fff;--text:#163028;--muted:#5b6f66;--line:#d5e0da;--accent:#0b3d2e;--btn:#1a7f37;--danger:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#101614;--card:#1a2420;--text:#e8f0ec;--muted:#9bb0a6;--line:#2c3c36;--accent:#8fd4b0;--btn:#2ea44f;--danger:#f97066}}
 *{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
 main{max-width:920px;margin:0 auto;padding:16px}
@@ -17,6 +17,7 @@ label{display:block;margin:8px 0 4px}
 input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text)}
 button,.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:10px 12px;background:var(--btn);color:#fff;cursor:pointer;text-decoration:none;font:inherit}
 .btn-ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn-danger{background:var(--danger);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .msg{margin-top:8px}
 .err{color:#b42318}
@@ -24,6 +25,10 @@ button,.btn{display:inline-flex;align-items:center;justify-content:center;border
 table{width:100%;border-collapse:collapse}
 th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-align:middle}
 .day-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 12px}
+.tools .grow{flex:1 1 180px;min-width:160px}
+.tools input[type=date]{width:100%}
+.chk{width:18px;height:18px}
 @media (max-width:640px){table,thead,tbody,tr,th,td{display:block}thead{display:none}td{border:0;padding:4px 0}tr{border-bottom:1px solid var(--line);padding:8px 0}}
 </style>
 </head>
@@ -47,7 +52,17 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
       <h1>فایل‌های آپلودشده</h1>
       <button type="button" class="btn-ghost" id="btnLogout">خروج</button>
     </div>
-    <p>هر تاریخ جداست. می‌توانید یک فایل HTML/JSON را بردارید یا کل همان روز را ZIP بگیرید.</p>
+    <p>هر تاریخ جداست. فایل تکی یا ZIP روز را بردارید، چند فایل را پاک کنید، همه را پاک کنید، یا فایل‌های قبل از یک تاریخ را حذف کنید.</p>
+    <div class="tools">
+      <button type="button" class="btn-ghost" id="btnDeleteSelected">حذف انتخاب‌شده‌ها</button>
+      <button type="button" class="btn-danger" id="btnDeleteAll">حذف همه فایل‌ها</button>
+      <div class="grow">
+        <label for="beforeDay">پاک کردن قبل از تاریخ</label>
+        <input id="beforeDay" type="date"/>
+      </div>
+      <button type="button" class="btn-danger" id="btnDeleteBefore">حذف قبل از این تاریخ</button>
+    </div>
+    <div class="msg" id="appMsg"></div>
     <div id="days"></div>
   </section>
 </main>
@@ -56,6 +71,7 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
   function $(id){return document.getElementById(id)}
   function show(el,on){el.hidden=!on;el.classList.toggle("hidden",!on)}
   function msg(text,ok){var el=$("loginMsg");el.className="msg "+(ok?"ok":"err");el.textContent=text||""}
+  function appMsg(text,ok){var el=$("appMsg");el.className="msg "+(ok?"ok":"err");el.textContent=text||""}
   function api(path,opt){
     return fetch(path,Object.assign({credentials:"include"},opt||{})).then(function(r){
       return r.text().then(function(t){
@@ -69,6 +85,19 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
     a.href=url;a.download=name||"";
     document.body.appendChild(a);a.click();a.remove();
   }
+  function selectedItems(){
+    return Array.prototype.slice.call(document.querySelectorAll(".file-chk:checked")).map(function(el){
+      return {day:el.getAttribute("data-day"),name:el.getAttribute("data-name")};
+    });
+  }
+  function afterDelete(r,okText){
+    if(!r.ok){appMsg((r.json&&r.json.message)||"حذف انجام نشد",false);return}
+    appMsg(okText.replace("{n}",String((r.json&&r.json.deleted)||0)),true);
+    render(r.json);
+  }
+  function postDelete(body){
+    return api("/admin/api/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  }
   function render(data){
     var box=$("days");box.innerHTML="";
     var files=(data&&data.files)||[];
@@ -79,23 +108,32 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
       wrap.className="card";
       var head=document.createElement("div");
       head.className="day-head";
-      head.innerHTML="<strong>"+day+"</strong>";
+      var title=document.createElement("strong");
+      title.textContent=day;
+      head.appendChild(title);
       var zip=document.createElement("button");
       zip.type="button";zip.textContent="دانلود ZIP این تاریخ";
       zip.onclick=function(){downloadUrl("/admin/api/zip?day="+encodeURIComponent(day),"uploads-"+day+".zip")};
       head.appendChild(zip);
       wrap.appendChild(head);
       var table=document.createElement("table");
-      table.innerHTML="<thead><tr><th>فایل</th><th>حجم</th><th></th></tr></thead>";
+      table.innerHTML="<thead><tr><th></th><th>فایل</th><th>حجم</th><th></th></tr></thead>";
       var tb=document.createElement("tbody");
       files.filter(function(f){return f.day===day}).forEach(function(f){
         var tr=document.createElement("tr");
-        tr.innerHTML="<td>"+f.name+"</td><td>"+f.size+"</td>";
+        var tdChk=document.createElement("td");
+        var chk=document.createElement("input");
+        chk.type="checkbox";chk.className="chk file-chk";
+        chk.setAttribute("data-day",f.day);chk.setAttribute("data-name",f.name);
+        tdChk.appendChild(chk);
+        var tdName=document.createElement("td");tdName.textContent=f.name;
+        var tdSize=document.createElement("td");tdSize.textContent=String(f.size);
         var td=document.createElement("td");
         var btn=document.createElement("button");
         btn.type="button";btn.className="btn-ghost";btn.textContent="دانلود";
         btn.onclick=function(){downloadUrl("/admin/api/file?day="+encodeURIComponent(f.day)+"&name="+encodeURIComponent(f.name),f.name)};
-        td.appendChild(btn);tr.appendChild(td);tb.appendChild(tr);
+        td.appendChild(btn);
+        tr.appendChild(tdChk);tr.appendChild(tdName);tr.appendChild(tdSize);tr.appendChild(td);tb.appendChild(tr);
       });
       table.appendChild(tb);wrap.appendChild(table);box.appendChild(wrap);
     });
@@ -115,6 +153,22 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
   };
   $("pass").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnLogin").click()});
   $("btnLogout").onclick=function(){api("/admin/logout",{method:"POST"}).then(function(){show($("appCard"),false);show($("loginCard"),true)})};
+  $("btnDeleteSelected").onclick=function(){
+    var items=selectedItems();
+    if(!items.length){appMsg("حداقل یک فایل را انتخاب کنید.",false);return}
+    if(!confirm(items.length+" فایل انتخاب‌شده حذف شود؟"))return;
+    postDelete({mode:"selected",items:items}).then(function(r){afterDelete(r,"{n} فایل حذف شد.")}).catch(function(){appMsg("ارتباط با سرور برقرار نشد",false)});
+  };
+  $("btnDeleteAll").onclick=function(){
+    if(!confirm("همه فایل‌های آپلودشده حذف شوند؟ این کار برگشت ندارد."))return;
+    postDelete({mode:"all"}).then(function(r){afterDelete(r,"همه فایل‌ها حذف شد ({n}).")}).catch(function(){appMsg("ارتباط با سرور برقرار نشد",false)});
+  };
+  $("btnDeleteBefore").onclick=function(){
+    var day=$("beforeDay").value;
+    if(!day){appMsg("یک تاریخ انتخاب کنید.",false);return}
+    if(!confirm("همه فایل‌های قبل از "+day+" حذف شوند؟"))return;
+    postDelete({mode:"before",day:day}).then(function(r){afterDelete(r,"فایل‌های قبل از تاریخ حذف شد ({n}).")}).catch(function(){appMsg("ارتباط با سرور برقرار نشد",false)});
+  };
   loadFiles();
 })();
 </script>
