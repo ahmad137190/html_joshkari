@@ -40,6 +40,70 @@ function sanitize(value) {
   return s.slice(0, 40) || "x";
 }
 
+/** کارگران داخل کاتالوگ index.html */
+function catalogWorkers() {
+  if (!fs.existsSync(INDEX)) return [];
+  const html = fs.readFileSync(INDEX, "utf8");
+  const marker = "window.__WELDING_OFFLINE_CATALOG__";
+  const at = html.indexOf(marker);
+  if (at < 0) return [];
+  const eq = html.indexOf("=", at);
+  const start = html.indexOf("{", eq);
+  if (start < 0) return [];
+  let depth = 0;
+  let end = -1;
+  for (let i = start; i < html.length; i++) {
+    const ch = html[i];
+    if (ch === "{") depth += 1;
+    else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        end = i;
+        break;
+      }
+    }
+  }
+  if (end < 0) return [];
+  try {
+    const catalog = JSON.parse(html.slice(start, end + 1));
+    return Array.isArray(catalog && catalog.workers) ? catalog.workers : [];
+  } catch (err) {
+    console.error("catalog parse failed", err);
+    return [];
+  }
+}
+
+function workerCode(worker) {
+  return sanitize((worker && (worker.personnelNumber || worker.code)) || "");
+}
+
+/** کسانی که برای آن تاریخ فایل نفرستاده‌اند */
+function missingWorkers(day) {
+  const submitted = new Set();
+  for (const row of listDrops()) {
+    if (row.day !== day) continue;
+    const code = sanitize(row.personnelCode || personnelFromName(row.name));
+    if (code && code !== "x") submitted.add(code);
+  }
+  const workers = catalogWorkers();
+  const missing = [];
+  workers.forEach((worker, idx) => {
+    const code = workerCode(worker);
+    if (!code || code === "x" || submitted.has(code)) return;
+    missing.push({
+      row: idx + 1,
+      fullName: String((worker && worker.fullName) || "").trim(),
+      personnelCode: code,
+    });
+  });
+  return {
+    day,
+    total: workers.length,
+    submitted: submitted.size,
+    missing,
+  };
+}
+
 function cors(req, res) {
   const origin = req.headers.origin || "*";
   res.setHeader("Access-Control-Allow-Origin", origin);
@@ -507,7 +571,19 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && url.pathname === "/admin/api/files") {
       if (!requireAdmin(req, res)) return;
-      sendJson(res, 200, { days: listDays(), files: listDrops() });
+      sendJson(res, 200, { days: listDays(), files: listDrops(), today: todayStamp() });
+      return;
+    }
+    if (req.method === "GET" && url.pathname === "/admin/api/missing") {
+      if (!requireAdmin(req, res)) return;
+      const day = String(url.searchParams.get("day") || todayStamp());
+      if (!isDayName(day)) {
+        sendJson(res, 400, { message: "تاریخ نامعتبر است." });
+        return;
+      }
+      const result = missingWorkers(day);
+      console.log("admin missing list day=%s missing=%s total=%s", day, result.missing.length, result.total);
+      sendJson(res, 200, result);
       return;
     }
     if (req.method === "GET" && url.pathname === "/admin/api/file") {

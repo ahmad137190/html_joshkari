@@ -15,9 +15,10 @@ h1{margin:0 0 8px;font-size:1.25rem}
 p{color:var(--muted);margin:0 0 12px}
 label{display:block;margin:8px 0 4px}
 input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text)}
-button,.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:10px 12px;background:var(--btn);color:#fff;cursor:pointer;text-decoration:none;font:inherit}
-.btn-ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+button,.btn,.date-btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:10px 12px;background:var(--btn);color:#fff;cursor:pointer;text-decoration:none;font:inherit}
+.btn-ghost,.date-btn{background:transparent;color:var(--accent);border:1px solid var(--line)}
 .btn-danger{background:var(--danger);color:#fff}
+.date-btn{width:100%;justify-content:flex-start}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .msg{margin-top:8px}
 .err{color:#b42318}
@@ -27,8 +28,18 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
 .day-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 12px}
 .tools .grow{flex:1 1 180px;min-width:160px}
-.tools input[type=date]{width:100%}
 .chk{width:18px;height:18px}
+.modal-back{position:fixed;inset:0;background:rgba(12,28,20,.48);display:none;align-items:flex-end;justify-content:center;padding:0;z-index:20}
+.modal-back.open{display:flex}
+.modal{background:var(--card);color:var(--text);width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+@media (min-width:640px){.modal-back{align-items:center;padding:16px}.modal{border-radius:16px}}
+.modal h2{margin:0 0 8px;font-size:1.1rem}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-grid .dow{font-size:.75rem;color:var(--muted);padding:6px 0}
+.cal-grid .day{border:1px solid transparent;background:transparent;color:var(--text);border-radius:10px;min-height:40px;padding:8px 0;cursor:pointer}
+.cal-grid .day.sel{background:var(--btn);color:#fff}
+.cal-grid .day.muted{opacity:.3;cursor:default}
 @media (max-width:640px){table,thead,tbody,tr,th,td{display:block}thead{display:none}td{border:0;padding:4px 0}tr{border-bottom:1px solid var(--line);padding:8px 0}}
 </style>
 </head>
@@ -52,13 +63,20 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
       <h1>فایل‌های آپلودشده</h1>
       <button type="button" class="btn-ghost" id="btnLogout">خروج</button>
     </div>
-    <p>هر تاریخ جداست. فایل تکی یا ZIP روز را بردارید، چند فایل را پاک کنید، همه را پاک کنید، یا فایل‌های قبل از یک تاریخ را حذف کنید.</p>
+    <p>هر تاریخ شمسی جداست. فایل تکی یا ZIP روز را بردارید، چند فایل را پاک کنید، همه را پاک کنید، یا فایل‌های قبل از یک تاریخ را حذف کنید.</p>
     <div class="tools">
+      <button type="button" class="btn-ghost" id="btnMissing">چه کسانی ثبت نکردند</button>
+      <div class="grow">
+        <label for="missingDayBtn">تاریخ چه کسانی ثبت نکردند (شمسی)</label>
+        <button type="button" class="date-btn" id="missingDayBtn">انتخاب تاریخ…</button>
+        <input type="hidden" id="missingDay"/>
+      </div>
       <button type="button" class="btn-ghost" id="btnDeleteSelected">حذف انتخاب‌شده‌ها</button>
       <button type="button" class="btn-danger" id="btnDeleteAll">حذف همه فایل‌ها</button>
       <div class="grow">
-        <label for="beforeDay">پاک کردن قبل از تاریخ</label>
-        <input id="beforeDay" type="date"/>
+        <label for="beforeDayBtn">پاک کردن قبل از تاریخ شمسی</label>
+        <button type="button" class="date-btn" id="beforeDayBtn">انتخاب تاریخ…</button>
+        <input type="hidden" id="beforeDay"/>
       </div>
       <button type="button" class="btn-danger" id="btnDeleteBefore">حذف قبل از این تاریخ</button>
     </div>
@@ -66,8 +84,35 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
     <div id="days"></div>
   </section>
 </main>
+<div class="modal-back" id="missingModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="day-head">
+      <h2 id="missingTitle">چه کسانی ثبت نکردند</h2>
+      <button type="button" class="btn-ghost" id="btnMissingClose">بستن</button>
+    </div>
+    <p id="missingHint"></p>
+    <div id="missingList"></div>
+  </div>
+</div>
+<div class="modal-back" id="dateModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2>انتخاب تاریخ شمسی</h2>
+    <div class="cal-head">
+      <button type="button" class="btn-ghost" id="calPrev">‹</button>
+      <span id="calTitle"></span>
+      <button type="button" class="btn-ghost" id="calNext">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="btn-ghost" id="dateToday">امروز</button>
+      <button type="button" id="dateClose">تأیید</button>
+    </div>
+  </div>
+</div>
 <script>
 (function(){
+  var MONTHS=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+  var pickTarget=null,calJy=1404,calJm=1,selJy=1404,selJm=1,selJd=1;
   function $(id){return document.getElementById(id)}
   function show(el,on){el.hidden=!on;el.classList.toggle("hidden",!on)}
   function msg(text,ok){var el=$("loginMsg");el.className="msg "+(ok?"ok":"err");el.textContent=text||""}
@@ -84,6 +129,62 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
     var a=document.createElement("a");
     a.href=url;a.download=name||"";
     document.body.appendChild(a);a.click();a.remove();
+  }
+  function div(a,b){return ~~(a/b)} function mod(a,b){return a-~~(a/b)*b}
+  function jalCal(jy){
+    var breaks=[-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+    var bl=breaks.length,gy=jy+621,leapJ=-14,jp=breaks[0],jm,jump,leap,n,i;
+    for(i=1;i<bl;i++){jm=breaks[i];jump=jm-jp;if(jy<jm)break;leapJ=leapJ+div(jump,33)*8+div(mod(jump,33),4);jp=jm}
+    n=jy-jp;leapJ=leapJ+div(n,33)*8+div(mod(n,33)+3,4);if(mod(jump,33)===4&&jump-n===4)leapJ+=1;
+    var leapG=div(gy,4)-div((div(gy,100)+1)*3,4)-150;var march=20+leapJ-leapG;
+    if(jump-n<6)n=n-jump+div(jump+4,33)*33;leap=mod(mod(n+1,33)-1,4);if(leap===-1)leap=4;
+    return{leap:leap,gy:gy,march:march};
+  }
+  function g2d(gy,gm,gd){var d=div((gy+div(gm-8,6)+100100)*1461,4)+div(153*mod(gm+9,12)+2,5)+gd-34840408;d=d-div(div(gy+100100+div(gm-8,6),100)*3,4)+752;return d}
+  function d2g(jdn){var j=4*jdn+139361631;j=j+div(div(4*jdn+183187720,146097)*3,4)*4-3908;var i=div(mod(j,1461),4)*5+308;var gd=div(mod(i,153),5)+1;var gm=mod(div(i,153),12)+1;var gy=div(j,1461)-100100+div(8-gm,6);return{gy:gy,gm:gm,gd:gd}}
+  function j2d(jy,jm,jd){var r=jalCal(jy);return g2d(r.gy,3,r.march)+(jm-1)*31-div(jm,7)*(jm-7)+jd-1}
+  function d2j(jdn){var gy=d2g(jdn).gy,jy=gy-621,r=jalCal(jy),jdn1f=g2d(gy,3,r.march),jd,jm,k;k=jdn-jdn1f;if(k>=0){if(k<=185){jm=1+div(k,31);jd=mod(k,31)+1;return{jy:jy,jm:jm,jd:jd}}k-=186}else{jy-=1;k+=179;if(r.leap===1)k+=1}jm=7+div(k,30);jd=mod(k,30)+1;return{jy:jy,jm:jm,jd:jd}}
+  function toGregorian(jy,jm,jd){return d2g(j2d(jy,jm,jd))}
+  function toJalaali(gy,gm,gd){return d2j(g2d(gy,gm,gd))}
+  function isLeap(jy){return jalCal(jy).leap===0}
+  function monthLength(jy,jm){if(jm<=6)return 31;if(jm<=11)return 30;return isLeap(jy)?30:29}
+  function pad2(n){return(n<10?"0":"")+n}
+  function isoToJalali(iso){
+    var p=String(iso||"").split("-");
+    if(p.length!==3)return "";
+    var j=toJalaali(Number(p[0]),Number(p[1]),Number(p[2]));
+    return j.jy+"/"+pad2(j.jm)+"/"+pad2(j.jd);
+  }
+  function jalaliToIso(jy,jm,jd){var g=toGregorian(jy,jm,jd);return g.gy+"-"+pad2(g.gm)+"-"+pad2(g.gd)}
+  function setDateField(hiddenId,btnId,iso){
+    $(hiddenId).value=iso||"";
+    $(btnId).textContent=iso?isoToJalali(iso):"انتخاب تاریخ…";
+  }
+  function renderCal(){
+    $("calTitle").textContent=(MONTHS[calJm-1]||"")+" "+calJy;
+    var grid=$("calGrid");grid.innerHTML="";
+    ["ش","ی","د","س","چ","پ","ج"].forEach(function(d){var s=document.createElement("div");s.className="dow";s.textContent=d;grid.appendChild(s)});
+    var g=toGregorian(calJy,calJm,1);
+    var startDow=(new Date(g.gy,g.gm-1,g.gd).getDay()+1)%7;
+    var len=monthLength(calJy,calJm),i;
+    for(i=0;i<startDow;i++){var e=document.createElement("button");e.type="button";e.className="day muted";e.disabled=true;e.textContent="";grid.appendChild(e)}
+    for(i=1;i<=len;i++){(function(day){
+      var b=document.createElement("button");b.type="button";
+      b.className="day"+(calJy===selJy&&calJm===selJm&&day===selJd?" sel":"");
+      b.textContent=String(day);
+      b.onclick=function(){selJy=calJy;selJm=calJm;selJd=day;renderCal()};
+      grid.appendChild(b);
+    })(i)}
+  }
+  function openDatePicker(hiddenId,btnId){
+    pickTarget={hiddenId:hiddenId,btnId:btnId};
+    var iso=$(hiddenId).value;
+    var j;
+    if(iso){var p=iso.split("-");j=toJalaali(Number(p[0]),Number(p[1]),Number(p[2]))}
+    else{var n=new Date();j=toJalaali(n.getFullYear(),n.getMonth()+1,n.getDate())}
+    selJy=calJy=j.jy;selJm=calJm=j.jm;selJd=j.jd;
+    renderCal();
+    $("dateModal").classList.add("open");
   }
   function selectedItems(){
     return Array.prototype.slice.call(document.querySelectorAll(".file-chk:checked")).map(function(el){
@@ -109,7 +210,7 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
       var head=document.createElement("div");
       head.className="day-head";
       var title=document.createElement("strong");
-      title.textContent=day;
+      title.textContent=isoToJalali(day);
       head.appendChild(title);
       var zip=document.createElement("button");
       zip.type="button";zip.textContent="دانلود ZIP این تاریخ";
@@ -141,10 +242,39 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
       table.appendChild(tb);wrap.appendChild(table);box.appendChild(wrap);
     });
   }
+  function openMissing(){
+    var day=$("missingDay").value;
+    api("/admin/api/missing"+(day?("?day="+encodeURIComponent(day)):"")).then(function(r){
+      if(!r.ok){appMsg((r.json&&r.json.message)||"لیست چه کسانی ثبت نکردند خوانده نشد",false);return}
+      var data=r.json||{};
+      var rows=data.missing||[];
+      var jal=isoToJalali(data.day||day||"");
+      $("missingTitle").textContent="چه کسانی ثبت نکردند · "+jal;
+      $("missingHint").textContent=rows.length+" نفر از "+(data.total||0)+" نفر در "+jal+" ثبت نکرده‌اند.";
+      var box=$("missingList");box.innerHTML="";
+      if(!rows.length){box.innerHTML="<p>همه کارگران در این تاریخ ثبت کرده‌اند.</p>"}
+      else{
+        var table=document.createElement("table");
+        table.innerHTML="<thead><tr><th>ردیف</th><th>نام</th><th>کد پرسنلی</th></tr></thead>";
+        var tb=document.createElement("tbody");
+        rows.forEach(function(w){
+          var tr=document.createElement("tr");
+          tr.innerHTML="<td>"+w.row+"</td><td></td><td></td>";
+          tr.children[1].textContent=w.fullName||"—";
+          tr.children[2].textContent=w.personnelCode||"—";
+          tb.appendChild(tr);
+        });
+        table.appendChild(tb);box.appendChild(table);
+      }
+      $("missingModal").classList.add("open");
+    }).catch(function(){appMsg("ارتباط با سرور برقرار نشد",false)});
+  }
   function loadFiles(){
     return api("/admin/api/files").then(function(r){
       if(!r.ok){show($("loginCard"),true);show($("appCard"),false);return}
-      show($("loginCard"),false);show($("appCard"),true);render(r.json);
+      show($("loginCard"),false);show($("appCard"),true);
+      if(r.json&&r.json.today&&!$("missingDay").value)setDateField("missingDay","missingDayBtn",r.json.today);
+      render(r.json);
     });
   }
   $("btnLogin").onclick=function(){
@@ -166,10 +296,23 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
     if(!confirm("همه فایل‌های آپلودشده حذف شوند؟ این کار برگشت ندارد."))return;
     postDelete({mode:"all"}).then(function(r){afterDelete(r,"همه فایل‌ها حذف شد ({n}).")}).catch(function(){appMsg("ارتباط با سرور برقرار نشد",false)});
   };
+  $("btnMissing").onclick=openMissing;
+  $("btnMissingClose").onclick=function(){$("missingModal").classList.remove("open")};
+  $("missingModal").addEventListener("click",function(e){if(e.target===$("missingModal"))$("missingModal").classList.remove("open")});
+  $("missingDayBtn").onclick=function(){openDatePicker("missingDay","missingDayBtn")};
+  $("beforeDayBtn").onclick=function(){openDatePicker("beforeDay","beforeDayBtn")};
+  $("calPrev").onclick=function(){calJm--;if(calJm<1){calJm=12;calJy--}renderCal()};
+  $("calNext").onclick=function(){calJm++;if(calJm>12){calJm=1;calJy++}renderCal()};
+  $("dateToday").onclick=function(){var n=new Date();var j=toJalaali(n.getFullYear(),n.getMonth()+1,n.getDate());selJy=calJy=j.jy;selJm=calJm=j.jm;selJd=j.jd;renderCal()};
+  $("dateClose").onclick=function(){
+    if(pickTarget)setDateField(pickTarget.hiddenId,pickTarget.btnId,jalaliToIso(selJy,selJm,selJd));
+    $("dateModal").classList.remove("open");
+  };
+  $("dateModal").addEventListener("click",function(e){if(e.target===$("dateModal"))$("dateModal").classList.remove("open")});
   $("btnDeleteBefore").onclick=function(){
     var day=$("beforeDay").value;
-    if(!day){appMsg("یک تاریخ انتخاب کنید.",false);return}
-    if(!confirm("همه فایل‌های قبل از "+day+" حذف شوند؟"))return;
+    if(!day){appMsg("یک تاریخ شمسی انتخاب کنید.",false);return}
+    if(!confirm("همه فایل‌های قبل از "+isoToJalali(day)+" حذف شوند؟"))return;
     postDelete({mode:"before",day:day}).then(function(r){afterDelete(r,"فایل‌های قبل از تاریخ حذف شد ({n}).")}).catch(function(){appMsg("ارتباط با سرور برقرار نشد",false)});
   };
   loadFiles();
