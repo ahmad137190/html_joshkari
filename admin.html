@@ -9,7 +9,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#101614;--card:#1a2420;--text:#e8f0ec;--muted:#9bb0a6;--line:#2c3c36;--accent:#8fd4b0;--btn:#2ea44f;--danger:#f97066}}
 *{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
-main{max-width:920px;margin:0 auto;padding:16px}
+main{max-width:1080px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
 h1{margin:0 0 8px;font-size:1.25rem}
 p{color:var(--muted);margin:0 0 12px}
@@ -28,6 +28,7 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
 .day-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 12px}
 .tools .grow{flex:1 1 180px;min-width:160px}
+.card>input[type=search]{margin:0 0 10px}
 .chk{width:18px;height:18px}
 .modal-back{position:fixed;inset:0;background:rgba(12,28,20,.48);display:none;align-items:flex-end;justify-content:center;padding:0;z-index:20}
 .modal-back.open{display:flex}
@@ -63,7 +64,7 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
       <h1>فایل‌های آپلودشده</h1>
       <button type="button" class="btn-ghost" id="btnLogout">خروج</button>
     </div>
-    <p>هر تاریخ شمسی جداست. فایل تکی یا ZIP روز را بردارید، چند فایل را پاک کنید، همه را پاک کنید، یا فایل‌های قبل از یک تاریخ را حذف کنید.</p>
+    <p>هر تاریخ شمسی جداست. فایل تکی یا ZIP روز را بردارید، چند فایل را پاک کنید، همه را پاک کنید، یا فایل‌های قبل از یک تاریخ را حذف کنید. در هر روز می‌توانید با نام، کد پرسنلی یا IP جستجو کنید.</p>
     <div class="tools">
       <button type="button" class="btn-ghost" id="btnMissing">چه کسانی ثبت نکردند</button>
       <div class="grow">
@@ -156,6 +157,14 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
     return j.jy+"/"+pad2(j.jm)+"/"+pad2(j.jd);
   }
   function jalaliToIso(jy,jm,jd){var g=toGregorian(jy,jm,jd);return g.gy+"-"+pad2(g.gm)+"-"+pad2(g.gd)}
+  function isoToJalaliDateTime(iso){
+    var d=new Date(iso||"");
+    if(!iso||isNaN(d.getTime()))return "—";
+    var map={};
+    new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d).forEach(function(p){map[p.type]=p.value});
+    var hour=map.hour==="24"?"00":map.hour;
+    return isoToJalali(map.year+"-"+map.month+"-"+map.day)+" "+hour+":"+map.minute;
+  }
   function setDateField(hiddenId,btnId,iso){
     $(hiddenId).value=iso||"";
     $(btnId).textContent=iso?isoToJalali(iso):"انتخاب تاریخ…";
@@ -199,7 +208,23 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
   function postDelete(body){
     return api("/admin/api/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   }
+  var lastFiles=null;
+  var dayQuery={};
+  var focusDay="";
+  var focusPos=0;
+  function normSearch(value){
+    return String(value||"").trim().toLowerCase()
+      .replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))})
+      .replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d))});
+  }
+  function fileMatches(f,q){
+    if(!q)return true;
+    var hay=normSearch((f.fullName||"")+" "+(f.personnelCode||"")+" "+(f.ip||""));
+    return hay.indexOf(q)>=0;
+  }
   function render(data){
+    if(data)lastFiles=data;
+    data=lastFiles||data;
     var box=$("days");box.innerHTML="";
     var files=(data&&data.files)||[];
     var days=(data&&data.days)||[];
@@ -214,13 +239,34 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
       head.appendChild(title);
       var zip=document.createElement("button");
       zip.type="button";zip.textContent="دانلود ZIP این تاریخ";
-      zip.onclick=function(){downloadUrl("/admin/api/zip?day="+encodeURIComponent(day),"uploads-"+day+".zip")};
+      zip.onclick=function(){downloadUrl("/admin/api/zip?day="+encodeURIComponent(day),"uploads-"+isoToJalali(day).replace(/\//g,"-")+".zip")};
       head.appendChild(zip);
       wrap.appendChild(head);
+      var search=document.createElement("input");
+      search.type="search";
+      search.placeholder="جستجو نام، کد پرسنلی یا IP این روز";
+      search.value=dayQuery[day]||"";
+      search.setAttribute("data-day",day);
+      search.setAttribute("aria-label","جستجو نام، کد پرسنلی یا IP");
+      search.oninput=function(){
+        dayQuery[day]=search.value;
+        focusDay=day;
+        focusPos=search.selectionStart||0;
+        render();
+      };
+      wrap.appendChild(search);
       var table=document.createElement("table");
-      table.innerHTML="<thead><tr><th></th><th>ردیف</th><th>نام</th><th>فایل</th><th>حجم</th><th></th></tr></thead>";
+      table.innerHTML="<thead><tr><th></th><th>ردیف</th><th>نام</th><th>IP</th><th>زمان ثبت</th><th>فایل</th><th>حجم</th><th></th></tr></thead>";
       var tb=document.createElement("tbody");
-      files.filter(function(f){return f.day===day}).forEach(function(f,idx){
+      var q=normSearch(dayQuery[day]||"");
+      var dayFiles=files.filter(function(f){return f.day===day&&fileMatches(f,q)});
+      if(!dayFiles.length){
+        var empty=document.createElement("tr");
+        var tdEmpty=document.createElement("td");
+        tdEmpty.colSpan=8;tdEmpty.textContent=q?"موردی با این جستجو پیدا نشد.":"فایلی در این روز نیست.";
+        empty.appendChild(tdEmpty);tb.appendChild(empty);
+      }
+      dayFiles.forEach(function(f,idx){
         var tr=document.createElement("tr");
         var tdChk=document.createElement("td");
         var chk=document.createElement("input");
@@ -230,6 +276,10 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
         var tdNo=document.createElement("td");tdNo.textContent=String(idx+1);
         var tdPerson=document.createElement("td");
         tdPerson.textContent=(f.fullName||"—")+(f.personnelCode?(" · "+f.personnelCode):"");
+        var tdIp=document.createElement("td");
+        tdIp.textContent=f.ip||"—";
+        var tdWhen=document.createElement("td");
+        tdWhen.textContent=isoToJalaliDateTime(f.savedAt||f.mtime);
         var tdName=document.createElement("td");tdName.textContent=f.name;
         var tdSize=document.createElement("td");tdSize.textContent=String(f.size);
         var td=document.createElement("td");
@@ -237,10 +287,14 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
         btn.type="button";btn.className="btn-ghost";btn.textContent="دانلود";
         btn.onclick=function(){downloadUrl("/admin/api/file?day="+encodeURIComponent(f.day)+"&name="+encodeURIComponent(f.name),f.name)};
         td.appendChild(btn);
-        tr.appendChild(tdChk);tr.appendChild(tdNo);tr.appendChild(tdPerson);tr.appendChild(tdName);tr.appendChild(tdSize);tr.appendChild(td);tb.appendChild(tr);
+        tr.appendChild(tdChk);tr.appendChild(tdNo);tr.appendChild(tdPerson);tr.appendChild(tdIp);tr.appendChild(tdWhen);tr.appendChild(tdName);tr.appendChild(tdSize);tr.appendChild(td);tb.appendChild(tr);
       });
       table.appendChild(tb);wrap.appendChild(table);box.appendChild(wrap);
     });
+    if(focusDay){
+      var again=box.querySelector('input[data-day="'+focusDay+'"]');
+      if(again){again.focus();try{again.setSelectionRange(focusPos,focusPos)}catch(e){}}
+    }
   }
   function openMissing(){
     var day=$("missingDay").value;

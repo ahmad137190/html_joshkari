@@ -33,6 +33,20 @@ function todayStamp() {
   }).format(new Date());
 }
 
+/** تاریخ شمسی نام فایل؛ پوشه روز همچنان میلادی می‌ماند */
+function jalaliFileStamp(isoDay) {
+  const source = isoDay ? new Date(String(isoDay) + "T12:00:00+03:30") : new Date();
+  const parts = new Intl.DateTimeFormat("en-u-ca-persian", {
+    timeZone: "Asia/Tehran",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(source);
+  const map = {};
+  for (const part of parts) map[part.type] = part.value;
+  return String(map.year) + "-" + String(map.month) + "-" + String(map.day);
+}
+
 function sanitize(value) {
   const s = String(value || "")
     .trim()
@@ -204,6 +218,14 @@ function readDayMeta(day) {
   }
 }
 
+function clientIp(req) {
+  const forwarded = String((req.headers && req.headers["x-forwarded-for"]) || "")
+    .split(",")[0]
+    .trim();
+  const raw = forwarded || (req.socket && req.socket.remoteAddress) || "";
+  return String(raw).replace(/^::ffff:/i, "").slice(0, 64);
+}
+
 function writeDayMeta(day, fileName, info) {
   const folder = path.join(DROP_DIR, day);
   fs.mkdirSync(folder, { recursive: true });
@@ -211,6 +233,8 @@ function writeDayMeta(day, fileName, info) {
   meta[fileName] = {
     personnelCode: String((info && info.personnelCode) || ""),
     fullName: String((info && info.fullName) || ""),
+    savedAt: String((info && info.savedAt) || new Date().toISOString()),
+    ip: String((info && info.ip) || "").slice(0, 64),
   };
   fs.writeFileSync(metaPath(day), JSON.stringify(meta), "utf8");
 }
@@ -255,8 +279,10 @@ function listDrops() {
         name,
         size: st.size,
         mtime: st.mtime.toISOString(),
+        savedAt: String(saved.savedAt || st.mtime.toISOString()),
         personnelCode,
         fullName,
+        ip: String(saved.ip || ""),
       });
     }
   }
@@ -482,7 +508,7 @@ async function handleDrop(req, res) {
   }
 
   const day = todayStamp();
-  const fileName = area + "-" + personnel + "-" + day + "." + kind;
+  const fileName = area + "-" + personnel + "-" + jalaliFileStamp(day) + "." + kind;
   const paths = safeJoin(day, fileName);
   if (!paths) {
     sendJson(res, 400, { message: "نام فایل نامعتبر است." });
@@ -491,6 +517,11 @@ async function handleDrop(req, res) {
   fs.mkdirSync(paths.folder, { recursive: true });
   const overwritten = fs.existsSync(paths.full);
   fs.writeFileSync(paths.full, content, "utf8");
+  const legacyName = area + "-" + personnel + "-" + day + "." + kind;
+  const legacy = safeJoin(day, legacyName);
+  if (legacy && legacyName !== fileName && fs.existsSync(legacy.full)) {
+    fs.unlinkSync(legacy.full);
+  }
   let fullName = String((dto && dto.workerName) || "").trim();
   if (!fullName && kind === "json") {
     try {
@@ -499,14 +530,16 @@ async function handleDrop(req, res) {
       fullName = "";
     }
   }
-  writeDayMeta(day, fileName, { personnelCode: personnel, fullName });
+  const ip = clientIp(req);
+  writeDayMeta(day, fileName, { personnelCode: personnel, fullName, savedAt: new Date().toISOString(), ip });
   console.log(
-    "offline-drop saved area=%s personnel=%s kind=%s file=%s overwrite=%s",
+    "offline-drop saved area=%s personnel=%s kind=%s file=%s overwrite=%s ip=%s",
     area,
     personnel,
     kind,
     fileName,
-    overwritten
+    overwritten,
+    ip
   );
   sendJson(res, 200, { fileName, folder: day, overwritten });
 }
@@ -673,7 +706,7 @@ const server = http.createServer(async (req, res) => {
           return { name: day + "/" + name, data: fs.readFileSync(full), mtime: st.mtime };
         });
       console.log("admin download zip day=%s count=%s", day, files.length);
-      sendDownload(res, zipStore(files), "uploads-" + day + ".zip", "application/zip");
+      sendDownload(res, zipStore(files), "uploads-" + jalaliFileStamp(day) + ".zip", "application/zip");
       return;
     }
     if (req.method === "GET" && (url.pathname === "/admin" || url.pathname === "/admin.html" || url.pathname === "/inbox")) {
