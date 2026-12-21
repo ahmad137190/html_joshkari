@@ -1,0 +1,6 @@
+صفحه کارگر روی گیت‌هاب:
+https://ahmad137190.github.io/html_joshkari
+
+index.html را در همین مسیر منتشر کنید.
+کارگر این آدرس را باز می‌کند و ثبت را به سرور می‌فرستد:
+https://html-joshkari-c.onrender.com
