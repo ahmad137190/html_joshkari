@@ -11,6 +11,7 @@
 body{margin:0;font-family:Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
 main{max-width:1080px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.hidden{display:none!important}
 h1{margin:0 0 8px;font-size:1.25rem}
 p{color:var(--muted);margin:0 0 12px}
 label{display:block;margin:8px 0 4px}
@@ -25,6 +26,14 @@ button,.btn,.date-btn{display:inline-flex;align-items:center;justify-content:cen
 .ok{color:#1a7f37}
 table{width:100%;border-collapse:collapse}
 th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-align:middle}
+tbody tr:hover{background:rgba(47,91,54,.18)}
+@media (prefers-color-scheme:dark){tbody tr:hover{background:rgba(90,143,98,.32)}}
+.day-card{padding:8px 10px;margin-bottom:8px;border-radius:10px}
+.day-card .day-head{margin-bottom:6px}
+.day-card input[type=search]{padding:6px 8px;margin:0 0 6px;border-radius:8px}
+.day-card table th,.day-card table td{padding:3px 6px;font-size:.84rem;line-height:1.3}
+.day-card button{padding:4px 8px;font-size:.8rem;border-radius:8px;min-height:28px}
+.day-card .sub{display:block;color:var(--muted);font-size:.75rem;margin-top:1px}
 .day-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 12px}
 .tools .grow{flex:1 1 180px;min-width:160px}
@@ -72,6 +81,9 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
         <button type="button" class="date-btn" id="missingDayBtn">انتخاب تاریخ…</button>
         <input type="hidden" id="missingDay"/>
       </div>
+      <button type="button" class="btn-ghost" id="btnDeleteToggle">حذف فایل‌ها</button>
+    </div>
+    <div class="tools hidden" id="deleteBox" hidden>
       <button type="button" class="btn-ghost" id="btnDeleteSelected">حذف انتخاب‌شده‌ها</button>
       <button type="button" class="btn-danger" id="btnDeleteAll">حذف همه فایل‌ها</button>
       <div class="grow">
@@ -231,7 +243,7 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
     if(!days.length){box.innerHTML="<p>هنوز فایلی آپلود نشده است.</p>";return}
     days.forEach(function(day){
       var wrap=document.createElement("div");
-      wrap.className="card";
+      wrap.className="card day-card";
       var head=document.createElement("div");
       head.className="day-head";
       var title=document.createElement("strong");
@@ -256,14 +268,14 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
       };
       wrap.appendChild(search);
       var table=document.createElement("table");
-      table.innerHTML="<thead><tr><th></th><th>ردیف</th><th>نام</th><th>IP</th><th>زمان ثبت</th><th>فایل</th><th>حجم</th><th></th></tr></thead>";
+      table.innerHTML="<thead><tr><th></th><th>ردیف</th><th>نام</th><th>IP</th><th>زمان ثبت</th><th>فایل</th><th></th></tr></thead>";
       var tb=document.createElement("tbody");
       var q=normSearch(dayQuery[day]||"");
       var dayFiles=files.filter(function(f){return f.day===day&&fileMatches(f,q)});
       if(!dayFiles.length){
         var empty=document.createElement("tr");
         var tdEmpty=document.createElement("td");
-        tdEmpty.colSpan=8;tdEmpty.textContent=q?"موردی با این جستجو پیدا نشد.":"فایلی در این روز نیست.";
+        tdEmpty.colSpan=7;tdEmpty.textContent=q?"موردی با این جستجو پیدا نشد.":"فایلی در این روز نیست.";
         empty.appendChild(tdEmpty);tb.appendChild(empty);
       }
       dayFiles.forEach(function(f,idx){
@@ -280,14 +292,18 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
         tdIp.textContent=f.ip||"—";
         var tdWhen=document.createElement("td");
         tdWhen.textContent=isoToJalaliDateTime(f.savedAt||f.mtime);
-        var tdName=document.createElement("td");tdName.textContent=f.name;
-        var tdSize=document.createElement("td");tdSize.textContent=String(f.size);
+        var tdName=document.createElement("td");
+        tdName.textContent=f.name;
+        var size=document.createElement("span");
+        size.className="sub";
+        size.textContent=String(f.size)+" بایت";
+        tdName.appendChild(size);
         var td=document.createElement("td");
         var btn=document.createElement("button");
         btn.type="button";btn.className="btn-ghost";btn.textContent="دانلود";
         btn.onclick=function(){downloadUrl("/admin/api/file?day="+encodeURIComponent(f.day)+"&name="+encodeURIComponent(f.name),f.name)};
         td.appendChild(btn);
-        tr.appendChild(tdChk);tr.appendChild(tdNo);tr.appendChild(tdPerson);tr.appendChild(tdIp);tr.appendChild(tdWhen);tr.appendChild(tdName);tr.appendChild(tdSize);tr.appendChild(td);tb.appendChild(tr);
+        tr.appendChild(tdChk);tr.appendChild(tdNo);tr.appendChild(tdPerson);tr.appendChild(tdIp);tr.appendChild(tdWhen);tr.appendChild(tdName);tr.appendChild(td);tb.appendChild(tr);
       });
       table.appendChild(tb);wrap.appendChild(table);box.appendChild(wrap);
     });
@@ -340,6 +356,12 @@ th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-
   };
   $("pass").addEventListener("keydown",function(e){if(e.key==="Enter")$("btnLogin").click()});
   $("btnLogout").onclick=function(){api("/admin/logout",{method:"POST"}).then(function(){show($("appCard"),false);show($("loginCard"),true)})};
+  $("btnDeleteToggle").onclick=function(){
+    var box=$("deleteBox");
+    var open=box.hasAttribute("hidden");
+    if(open){box.removeAttribute("hidden");box.classList.remove("hidden");this.textContent="بستن حذف"}
+    else{box.setAttribute("hidden","");box.classList.add("hidden");this.textContent="حذف فایل‌ها"}
+  };
   $("btnDeleteSelected").onclick=function(){
     var items=selectedItems();
     if(!items.length){appMsg("حداقل یک فایل را انتخاب کنید.",false);return}
